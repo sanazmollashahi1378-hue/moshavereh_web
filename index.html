@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>سامانه مطالعه کنکور</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0c1e;--surface:#1a1530;--card:#221d3a;--border:#2e2850;
+  --a1:#7c5ff5;--a2:#5b9af8;--a3:#c084fc;
+  --text:#e8e2ff;--muted:#8b82b0;
+  --ok:#34d399;--warn:#fbbf24;--err:#f87171;
+  --r:12px;
+}
+body{font-family:'Vazirmatn',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--a1);border-radius:3px}
+input,select,textarea{font-family:inherit;outline:none;transition:border .2s}
+button{font-family:inherit;cursor:pointer;transition:all .18s}
+
+/* ROLE SELECT */
+#role-select{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 40%,#1a0d5e,#0f0c1e 70%)}
+.rs-box{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:48px 36px;
+  width:380px;max-width:94vw;box-shadow:0 8px 48px rgba(124,95,245,.4);
+  display:flex;flex-direction:column;gap:20px;align-items:center;text-align:center}
+.rs-box .logo{font-size:3rem}.rs-box h1{font-size:1.4rem;font-weight:800;
+  background:linear-gradient(90deg,var(--a3),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.rs-box p{font-size:.84rem;color:var(--muted);line-height:1.7}
+.role-btns{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:4px}
+.role-btn{width:100%;padding:18px;border-radius:var(--r);border:1px solid var(--border);
+  background:var(--surface);color:var(--text);font-size:1rem;font-weight:700;
+  display:flex;align-items:center;gap:14px;text-align:right}
+.role-btn:hover{border-color:var(--a1);background:rgba(124,95,245,.12);transform:translateY(-2px)}
+.role-btn .ri{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.role-btn.advisor .ri{background:linear-gradient(135deg,rgba(124,95,245,.3),rgba(91,154,248,.2))}
+.role-btn.student .ri{background:linear-gradient(135deg,rgba(52,211,153,.2),rgba(91,154,248,.15))}
+.role-btn .rt{display:flex;flex-direction:column;gap:2px}
+.role-btn .rt span{font-size:.75rem;color:var(--muted);font-weight:400}
+
+/* LOGIN */
+#login{position:fixed;inset:0;z-index:998;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 40%,#1a0d5e,#0f0c1e 70%)}
+#login.on{display:flex}
+.lc{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:44px 36px;
+  width:360px;max-width:94vw;box-shadow:0 8px 48px rgba(124,95,245,.35);
+  display:flex;flex-direction:column;gap:20px;align-items:center}
+.lc .logo{font-size:2.4rem}.lc h1{font-size:1.3rem;font-weight:800;color:var(--a3);text-align:center}
+.lc p{font-size:.82rem;color:var(--muted);text-align:center;line-height:1.7}
+.code-inp{width:100%;padding:15px;border-radius:var(--r);background:var(--surface);
+  border:2px solid var(--border);color:var(--text);font-size:1.5rem;font-weight:800;
+  text-align:center;letter-spacing:.25em;text-transform:uppercase}
+.code-inp:focus{border-color:var(--a1)}
+.code-inp::placeholder{font-size:1rem;font-weight:400;letter-spacing:normal;color:var(--muted)}
+.lc input[type=text]:not(.code-inp),.lc input[type=password]{width:100%;padding:12px 16px;border-radius:var(--r);
+  background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:.95rem}
+.lc input[type=text]:not(.code-inp):focus,.lc input[type=password]:focus{border-color:var(--a1)}
+.lc input::placeholder{color:var(--muted)}
+.btn-primary{width:100%;padding:13px;border-radius:var(--r);border:none;
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-size:1rem;font-weight:700}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.lerr{color:var(--err);font-size:.83rem;text-align:center;min-height:18px}
+.back-role{background:transparent;border:none;color:var(--muted);font-size:.82rem;padding:4px 0}
+.back-role:hover{color:var(--a2)}
+
+/* APP */
+#app{display:none;flex-direction:column;min-height:100vh}
+#app.on{display:flex}
+.tb{position:sticky;top:0;z-index:100;height:56px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 20px;
+  background:rgba(15,12,30,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.tb-brand{font-size:1rem;font-weight:800;
+  background:linear-gradient(90deg,var(--a3),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tb-user{font-size:.82rem;color:var(--muted)}
+.btn-out{padding:5px 13px;border-radius:8px;background:transparent;border:1px solid var(--border);color:var(--muted);font-size:.78rem}
+.btn-out:hover{border-color:var(--err);color:var(--err)}
+
+/* ADMIN LAYOUT */
+.main{display:flex;flex:1;overflow:hidden}
+.sb{width:220px;background:var(--surface);border-left:1px solid var(--border);
+  flex-shrink:0;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:3px}
+.sb-lbl{font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.08em;padding:10px 12px 4px}
+.sb-btn{display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:10px;
+  background:transparent;border:none;color:var(--muted);font-size:.85rem;text-align:right;width:100%}
+.sb-btn:hover{background:var(--card);color:var(--text)}
+.sb-btn.on{background:linear-gradient(135deg,rgba(124,95,245,.25),rgba(91,154,248,.15));color:var(--a3);border:1px solid rgba(124,95,245,.3)}
+
+.ct{flex:1;overflow-y:auto;padding:22px 18px;max-width:920px;margin:0 auto;width:100%}
+.ct-admin{flex:1;overflow-y:auto;padding:26px 22px}
+.page{animation:fi .22s ease}
+@keyframes fi{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+/* WEEK SELECTOR */
+.week-bar{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.week-label{font-size:.9rem;font-weight:700;color:var(--a3)}
+.week-nav{display:flex;align-items:center;gap:6px}
+.wbtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--surface);
+  color:var(--text);font-size:1rem;display:flex;align-items:center;justify-content:center}
+.wbtn:hover{border-color:var(--a1)}
+.week-cur{padding:6px 16px;border-radius:20px;background:linear-gradient(135deg,rgba(124,95,245,.2),rgba(91,154,248,.1));
+  border:1px solid rgba(124,95,245,.3);font-size:.85rem;font-weight:700;color:var(--a3)}
+.btn-new-week{padding:7px 16px;border-radius:20px;border:none;
+  background:linear-gradient(135deg,var(--ok),#059669);color:#fff;font-size:.8rem;font-weight:700}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px}
+.sec-title{font-size:.92rem;font-weight:700;color:var(--a3);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.ph{margin-bottom:22px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.ph h1{font-size:1.4rem;font-weight:800;
+  background:linear-gradient(90deg,var(--a3),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ph p{font-size:.84rem;color:var(--muted);margin-top:3px}
+
+/* ADVISOR NOTE BOX */
+.advisor-note-box{background:linear-gradient(135deg,rgba(192,132,252,.15),rgba(91,154,248,.1));
+  border:1px solid rgba(192,132,252,.4);border-radius:var(--r);padding:16px 18px;margin-bottom:18px}
+.advisor-note-box .an-title{font-size:.8rem;font-weight:700;color:var(--a3);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.advisor-note-box .an-text{font-size:.88rem;color:var(--text);line-height:1.8;white-space:pre-wrap}
+
+/* RANKING BOX */
+.rank-box{background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(248,113,113,.08));
+  border:1px solid rgba(251,191,36,.3);border-radius:var(--r);padding:16px 18px;margin-bottom:18px;
+  display:flex;align-items:center;gap:16px}
+.rank-medal{font-size:2.4rem;flex-shrink:0}
+.rank-info .rank-pos{font-size:1.6rem;font-weight:800;
+  background:linear-gradient(135deg,var(--warn),#f87171);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.rank-info .rank-desc{font-size:.8rem;color:var(--muted);margin-top:2px}
+
+/* FORMS */
+.frow{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.fg-a{display:flex;flex-direction:column;gap:5px;flex:1;min-width:140px}
+.fg-a label{font-size:.75rem;color:var(--muted);font-weight:600}
+.fi{padding:9px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--border);
+  color:var(--text);font-size:.85rem;width:100%}
+.fi:focus{border-color:var(--a1)}
+.fi::placeholder{color:var(--muted)}
+.form-actions{display:flex;gap:10px;margin-top:14px}
+.btn-sec{padding:9px 20px;border-radius:var(--r);background:transparent;border:1px solid var(--border);color:var(--muted);font-size:.85rem}
+.btn-sec:hover{border-color:var(--err);color:var(--err)}
+.btn-add{display:flex;align-items:center;gap:7px;padding:10px 20px;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border:none;font-size:.88rem;font-weight:700}
+.add-form{display:none}.add-form.open{display:block}
+
+/* STUDENT CARDS */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px;position:relative;overflow:hidden;transition:all .2s}
+.sc::before{content:'';position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--a1),var(--a2))}
+.sc:hover{border-color:var(--a1);transform:translateY(-2px)}
+.sc-name{font-weight:700;font-size:.95rem;margin-bottom:3px}
+.sc-grade{font-size:.78rem;color:var(--muted);margin-bottom:10px}
+.sc-code{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:4px 10px;font-size:.78rem;color:var(--a2);font-weight:700;letter-spacing:.1em;margin-bottom:10px}
+.sc-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-xs{padding:6px 14px;border-radius:8px;font-size:.78rem;font-weight:700;border:none}
+.btn-view{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}.btn-view:hover{opacity:.85}
+.btn-del{background:transparent;border:1px solid var(--border);color:var(--muted)}.btn-del:hover{border-color:var(--err);color:var(--err)}
+.btn-copy{background:transparent;border:1px solid var(--border);color:var(--muted);font-size:.75rem}.btn-copy:hover{border-color:var(--a2);color:var(--a2)}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty .ei{font-size:3rem;margin-bottom:12px}
+
+/* DETAIL */
+.back-btn{display:flex;align-items:center;gap:7px;padding:7px 14px;background:transparent;
+  border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:.82rem;margin-bottom:18px;width:fit-content}
+.back-btn:hover{border-color:var(--a1);color:var(--a1)}
+.sinfo{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 18px;margin-bottom:18px}
+.av{width:44px;height:44px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--a1),var(--a2));
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800}
+.sinfo-n{font-weight:700;font-size:.97rem}
+.sinfo-g{font-size:.78rem;color:var(--muted)}
+.code-badge{margin-top:4px;font-size:.75rem;color:var(--a3);font-weight:700;letter-spacing:.08em}
+
+/* DAY TABS */
+.day-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:20px}
+.dtab{padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);font-size:.8rem;font-weight:600}
+.dtab:hover{border-color:var(--a1);color:var(--text)}
+.dtab.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#fff}
+.dtab.rt.on{background:linear-gradient(135deg,#f59e0b,#f87171)}
+.dtab.gt.on{background:linear-gradient(135deg,#34d399,#059669)}
+
+/* STUDENT TOP TABS */
+.top-tabs{display:flex;gap:8px;margin-bottom:22px;overflow-x:auto;padding-bottom:4px}
+.top-tab{padding:10px 18px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);font-size:.88rem;font-weight:600;white-space:nowrap}
+.top-tab:hover{border-color:var(--a1);color:var(--text)}
+.top-tab.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#fff}
+
+/* SUBJECT ROWS */
+.sub-row{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.sub-row:last-child{border:none;margin-bottom:0;padding-bottom:0}
+.sub-name{font-weight:700;font-size:.86rem;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.fields-g{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:8px}
+.fields-g-plan{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.fl{font-size:.68rem;color:var(--muted);font-weight:600;margin-bottom:3px}
+
+/* SECTION DIVIDER */
+.sub-section{margin-top:16px;margin-bottom:10px;padding:8px 12px;border-radius:8px;
+  background:rgba(124,95,245,.1);border-right:3px solid var(--a1);font-size:.8rem;font-weight:700;color:var(--a3)}
+
+/* WELCOME */
+.welcome{background:linear-gradient(135deg,rgba(124,95,245,.2),rgba(91,154,248,.1));
+  border:1px solid rgba(124,95,245,.3);border-radius:var(--r);padding:20px 22px;margin-bottom:18px;display:flex;align-items:center;gap:14px}
+.wav{width:48px;height:48px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--a1),var(--a2));
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800}
+.wname{font-weight:800;font-size:1.05rem}.wgrade{font-size:.8rem;color:var(--muted);margin-top:2px}
+.wmotivation{font-size:.82rem;color:var(--a3);margin-top:4px}
+.streak-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.sday{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:1rem;border:1px solid var(--border);background:var(--surface)}
+.sday.done{background:linear-gradient(135deg,rgba(52,211,153,.25),rgba(91,154,248,.15));border-color:var(--ok)}
+.sday.great-day{background:linear-gradient(135deg,rgba(124,95,245,.3),rgba(91,154,248,.2));border-color:var(--a1)}
+
+/* GOALS */
+.goal-item{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.gn{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));
+  display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0}
+
+/* QUALITY */
+.qbtns{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.qbtn{flex:1;min-width:90px;padding:10px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:.84rem;font-weight:600}
+.qbtn.q-great{background:rgba(52,211,153,.15);border-color:var(--ok);color:var(--ok)}
+.qbtn.q-avg{background:rgba(251,191,36,.15);border-color:var(--warn);color:var(--warn)}
+.qbtn.q-weak{background:rgba(248,113,113,.15);border-color:var(--err);color:var(--err)}
+
+/* SUMMARY */
+.sumrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sumbox{flex:1;min-width:130px;padding:16px;border-radius:var(--r);text-align:center;
+  background:linear-gradient(135deg,rgba(124,95,245,.13),rgba(91,154,248,.08));border:1px solid rgba(124,95,245,.22)}
+.sumval{font-size:1.8rem;font-weight:800;
+  background:linear-gradient(135deg,var(--a3),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sumlbl{font-size:.72rem;color:var(--muted);margin-top:3px}
+.save-btn{width:100%;padding:13px;border-radius:var(--r);border:none;
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-size:.97rem;font-weight:700}
+.save-btn:hover{opacity:.88;transform:translateY(-1px)}
+
+/* TIME SLOTS (goal setting) */
+.slot-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.slot-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.slot-badge{padding:4px 14px;border-radius:20px;font-size:.78rem;font-weight:700}
+.slot-morning{background:rgba(251,191,36,.2);color:var(--warn);border:1px solid rgba(251,191,36,.3)}
+.slot-noon{background:rgba(248,113,113,.15);color:#f87171;border:1px solid rgba(248,113,113,.3)}
+.slot-evening{background:rgba(52,211,153,.15);color:var(--ok);border:1px solid rgba(52,211,153,.3)}
+.slot-night{background:rgba(124,95,245,.2);color:var(--a3);border:1px solid rgba(124,95,245,.3)}
+
+/* PLAN COMPARE */
+.compare-bar{height:8px;border-radius:4px;background:var(--surface);margin-top:4px;overflow:hidden}
+.compare-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.compare-ok{background:var(--ok)}
+.compare-over{background:var(--a1)}
+.compare-low{background:var(--err)}
+
+/* REPORT */
+.rtable{width:100%;border-collapse:collapse}
+.rtable th,.rtable td{padding:9px 12px;text-align:center;font-size:.82rem;border-bottom:1px solid var(--border)}
+.rtable th{color:var(--muted);font-size:.74rem;font-weight:700}
+.rtable tr:hover td{background:rgba(124,95,245,.05)}
+.charts-g{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.ct-title{font-size:.85rem;font-weight:700;color:var(--a3);margin-bottom:12px}
+
+/* RANKING TABLE */
+.rank-table .rank-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;margin-bottom:6px;border:1px solid var(--border);background:var(--surface)}
+.rank-table .rank-row.me{border-color:var(--a1);background:rgba(124,95,245,.12)}
+.rank-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;flex-shrink:0;background:var(--card)}
+.rank-num.gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#000}
+.rank-num.silver{background:linear-gradient(135deg,#d1d5db,#9ca3af);color:#000}
+.rank-num.bronze{background:linear-gradient(135deg,#c97d3a,#a16207);color:#fff}
+.rank-name{flex:1;font-weight:600;font-size:.88rem}
+.rank-hours{font-size:.82rem;color:var(--a2);font-weight:700}
+
+/* SPINNER & LOADING */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);
+
+/* DASHBOARD */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.dash-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;transition:all .2s}
+.dash-card::before{content:'';position:absolute;top:0;right:0;left:0;height:3px}
+.dash-card.ok::before{background:linear-gradient(90deg,var(--ok),#059669)}
+.dash-card.warn::before{background:linear-gradient(90deg,var(--warn),#f59e0b)}
+.dash-card.danger::before{background:linear-gradient(90deg,var(--err),#dc2626)}
+.dash-card.idle::before{background:var(--border)}
+.dash-name{font-weight:700;font-size:.95rem;margin-bottom:3px}
+.dash-grade{font-size:.75rem;color:var(--muted);margin-bottom:10px}
+.dash-stats{display:flex;gap:8px;flex-wrap:wrap}
+.dash-stat{background:var(--surface);border-radius:8px;padding:5px 10px;font-size:.75rem}
+.dash-stat span{font-weight:700;color:var(--a2)}
+.absent-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;margin-top:8px}
+.absent-1{background:rgba(251,191,36,.2);color:var(--warn);border:1px solid rgba(251,191,36,.3)}
+.absent-2{background:rgba(248,113,113,.2);color:var(--err);border:1px solid rgba(248,113,113,.3)}
+.today-ok{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;margin-top:8px;background:rgba(52,211,153,.15);color:var(--ok);border:1px solid rgba(52,211,153,.3)}
+
+/* MESSAGES */
+.msg-list{display:flex;flex-direction:column;gap:10px}
+.msg-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.msg-item.unread{border-color:var(--a1);background:rgba(124,95,245,.08)}
+.msg-text{font-size:.88rem;line-height:1.7;white-space:pre-wrap}
+.msg-date{font-size:.72rem;color:var(--muted);margin-top:6px}
+.msg-unread-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--a1);margin-left:6px;vertical-align:middle}
+.inbox-badge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--err);color:#fff;font-size:.65rem;font-weight:700;margin-right:4px}
+
+/* CONTENT LIBRARY */
+.content-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.content-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;transition:all .2s}
+.content-card:hover{border-color:var(--a1);transform:translateY(-2px)}
+.content-type-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;margin-bottom:8px}
+.type-voice{background:rgba(251,191,36,.2);color:var(--warn);border:1px solid rgba(251,191,36,.3)}
+.type-video{background:rgba(248,113,113,.2);color:var(--err);border:1px solid rgba(248,113,113,.3)}
+.type-pdf{background:rgba(91,154,248,.2);color:var(--a2);border:1px solid rgba(91,154,248,.3)}
+.type-text{background:rgba(52,211,153,.2);color:var(--ok);border:1px solid rgba(52,211,153,.3)}
+.type-link{background:rgba(192,132,252,.2);color:var(--a3);border:1px solid rgba(192,132,252,.3)}
+.content-title{font-weight:700;font-size:.92rem;margin-bottom:5px}
+.content-desc{font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:10px}
+.content-link{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-size:.8rem;font-weight:700;text-decoration:none}
+.content-link:hover{opacity:.85}
+.public-badge{font-size:.68rem;color:var(--ok);border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.1);padding:2px 8px;border-radius:10px;margin-right:6px}
+
+/* PUBLIC USER */
+.role-btn.public .ri{background:linear-gradient(135deg,rgba(251,191,36,.2),rgba(248,113,113,.15))}
+.public-dash{max-width:860px;margin:0 auto;padding:22px 18px}
+.public-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.public-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;text-align:center}
+.public-stat .val{font-size:1.6rem;font-weight:800;background:linear-gradient(135deg,var(--a3),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.public-stat .lbl{font-size:.72rem;color:var(--muted);margin-top:3px}
+
+/* PRINT */
+@media print{
+  #role-select,#login,.tb,.sb,button,.day-tabs,.top-tabs,.week-bar,.save-btn,.btn-add,.btn-del,.btn-copy,.btn-view,.btn-out,.back-btn,.btn-new-week,.wbtn,.toast,.lo{display:none!important}
+  body{background:#fff;color:#000;font-size:11pt}
+  .card,.chart-card,.sumbox{background:#fff;border:1px solid #ddd;break-inside:avoid}
+  .sec-title,.ct-title{color:#333}
+  .sumval,.rank-pos,.ph h1{color:#000;-webkit-text-fill-color:#000}
+  .fi,.rtable th,.rtable td{border-color:#ccc}
+  #app{display:block!important}
+  #admin-layout{display:block!important}
+  .main{display:block!important}
+  .ct-admin{padding:0!important}
+  #print-area{display:block!important}
+}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.lo{position:fixed;inset:0;background:rgba(15,12,30,.7);z-index:9998;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.lo-t{color:var(--text);font-size:.92rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;padding:11px 24px;
+  border-radius:30px;font-weight:600;font-size:.86rem;z-index:9999;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* WEEK DATE INPUT */
+.week-date-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.week-date-label{font-size:.78rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.week-date-inp{padding:6px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--border);
+  color:var(--text);font-size:.82rem;width:160px}
+.week-date-inp:focus{border-color:var(--a1)}
+.week-date-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:16px;
+  background:rgba(124,95,245,.15);border:1px solid rgba(124,95,245,.3);font-size:.75rem;color:var(--a3);font-weight:600}
+.btn-save-date{padding:6px 14px;border-radius:8px;border:none;
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-size:.78rem;font-weight:700}
+
+/* SUPPORT ROLE BTN */
+.role-btn.support .ri{background:linear-gradient(135deg,rgba(251,191,36,.25),rgba(248,113,113,.15))}
+
+/* SUPPORT PANEL */
+#support-layout{display:none;flex:1;overflow-y:auto}
+.sup-page{animation:fi .22s ease;padding:22px 18px;max-width:920px;margin:0 auto}
+
+/* SUPPORT STUDENT CARD */
+.sup-student-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px 18px;margin-bottom:12px;cursor:pointer;transition:all .2s}
+.sup-student-card:hover{border-color:var(--a1);transform:translateY(-2px)}
+.sup-student-name{font-weight:700;font-size:.97rem;margin-bottom:4px}
+.sup-student-meta{font-size:.78rem;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+
+/* SUPPORT DETAIL */
+.sup-tabs{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px}
+.sup-tab{padding:9px 18px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);font-size:.85rem;font-weight:600;white-space:nowrap;cursor:pointer;font-family:inherit}
+.sup-tab:hover{border-color:var(--a1);color:var(--text)}
+.sup-tab.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#fff}
+
+/* CONTACT REPORT TABLE */
+.cr-table{width:100%;border-collapse:collapse;margin-top:10px}
+.cr-table th,.cr-table td{padding:9px 12px;text-align:center;font-size:.82rem;border-bottom:1px solid var(--border)}
+.cr-table th{color:var(--muted);font-size:.74rem;font-weight:700;background:rgba(124,95,245,.08)}
+.cr-table tr:hover td{background:rgba(124,95,245,.05)}
+.status-done{color:var(--ok);font-weight:700}
+.status-missed{color:var(--err);font-weight:700}
+
+/* ADMIN SUPPORT MANAGEMENT */
+.support-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;transition:all .2s}
+.support-card::before{content:'';position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--warn),#f59e0b)}
+.support-card:hover{border-color:var(--warn);transform:translateY(-2px)}
+.support-name{font-weight:700;font-size:.95rem;margin-bottom:3px}
+.support-code{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:4px 10px;font-size:.78rem;color:var(--warn);font-weight:700;letter-spacing:.1em;margin-bottom:10px}
+
+/* ASSIGN SELECT */
+.assign-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.assign-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;
+  background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.3);font-size:.78rem;color:var(--ok)}
+.assign-tag button{background:transparent;border:none;color:var(--err);font-size:.9rem;cursor:pointer;line-height:1;padding:0 2px}
+
+/* SUPPORT NOTE */
+.support-note-area{width:100%;min-height:120px;padding:12px;border-radius:var(--r);
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  font-family:inherit;font-size:.88rem;resize:vertical}
+.support-note-area:focus{border-color:var(--a1);outline:none}
+
+/* READ-ONLY DATA (student reports in support panel) */
+.readonly-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:10px;
+  font-size:.68rem;font-weight:700;background:rgba(91,154,248,.15);border:1px solid rgba(91,154,248,.3);color:var(--a2)}
+
+@media(max-width:768px){
+  .sb{display:none}.fields-g{grid-template-columns:1fr 1fr}.charts-g{grid-template-columns:1fr}
+  .qbtns{flex-wrap:wrap}.dtab{font-size:.76rem;padding:7px 11px}.top-tab{font-size:.8rem;padding:8px 14px}
+}
+@media(max-width:480px){.fields-g{grid-template-columns:1fr}.fields-g-plan{grid-template-columns:1fr 1fr}.sg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ROLE SELECT -->
+<div id="role-select">
+  <div class="rs-box">
+    <div class="logo">📚</div>
+    <h1>سامانه مطالعه کنکور</h1>
+    <p>لطفاً نقش خود را انتخاب کنید</p>
+    <div class="role-btns">
+      <button class="role-btn advisor" onclick="showLogin('admin')">
+        <div class="ri">🎓</div>
+        <div class="rt">پنل مشاور<span>ورود با نام کاربری و رمز</span></div>
+      </button>
+      <button class="role-btn student" onclick="showLogin('student')">
+        <div class="ri">📖</div>
+        <div class="rt">پنل دانش‌آموز<span>ورود با کد اختصاصی</span></div>
+      </button>
+      <button class="role-btn support" onclick="showLogin('support')">
+        <div class="ri">🛡️</div>
+        <div class="rt">پنل پشتیبان<span>ورود با کد اختصاصی پشتیبان</span></div>
+      </button>
+      <button class="role-btn public" onclick="showLogin('public')">
+        <div class="ri">🌐</div>
+        <div class="rt">ورود آزاد<span>ثبت‌نام یا ورود برای محتوای عمومی</span></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lc" id="lc-admin" style="display:none">
+    <div class="logo">🎓</div><h1>پنل مشاور</h1><p>با حساب مشاور وارد شوید</p>
+    <input type="text" id="lu" placeholder="نام کاربری" autocomplete="username"/>
+    <input type="password" id="lp" placeholder="رمز عبور" autocomplete="current-password"/>
+    <button class="btn-primary" id="login-btn-admin" onclick="doAdminLogin()">ورود</button>
+    <div class="lerr" id="lerr-admin"></div>
+    <button class="back-role" onclick="backToRole()">← بازگشت</button>
+  </div>
+  <div class="lc" id="lc-student" style="display:none">
+    <div class="logo">📖</div><h1>پنل دانش‌آموز</h1>
+    <p>کد اختصاصی خود را وارد کنید</p>
+    <input class="code-inp" type="text" id="code-inp" placeholder="کد ۶ حرفی" maxlength="6" autocomplete="off" oninput="this.value=this.value.toUpperCase()"/>
+    <button class="btn-primary" id="login-btn-student" onclick="doStudentLogin()">ورود</button>
+    <div class="lerr" id="lerr-student"></div>
+    <button class="back-role" onclick="backToRole()">← بازگشت</button>
+  </div>
+  <!-- support login -->
+  <div class="lc" id="lc-support" style="display:none">
+    <div class="logo">🛡️</div><h1>پنل پشتیبان</h1>
+    <p>کد اختصاصی پشتیبان خود را وارد کنید</p>
+    <input class="code-inp" type="text" id="support-code-inp" placeholder="کد پشتیبان" maxlength="8" autocomplete="off" oninput="this.value=this.value.toUpperCase()"/>
+    <button class="btn-primary" id="login-btn-support" onclick="doSupportLogin()">ورود</button>
+    <div class="lerr" id="lerr-support"></div>
+    <button class="back-role" onclick="backToRole()">← بازگشت</button>
+  </div>
+  <!-- public login/register -->
+  <div class="lc" id="lc-public" style="display:none">
+    <div class="logo">🌐</div><h1>ورود آزاد</h1>
+    <div style="display:flex;gap:8px;width:100%">
+      <button id="pub-tab-login" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--a1);background:rgba(124,95,245,.2);color:var(--a3);font-family:inherit;font-size:.85rem;font-weight:700;cursor:pointer" onclick="pubTab('login')">ورود</button>
+      <button id="pub-tab-reg" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-family:inherit;font-size:.85rem;font-weight:700;cursor:pointer" onclick="pubTab('reg')">ثبت‌نام</button>
+    </div>
+    <!-- login -->
+    <div id="pub-login-form" style="width:100%;display:flex;flex-direction:column;gap:12px">
+      <input type="text" id="pub-name" placeholder="نام و نام خانوادگی" class="fi" style="width:100%"/>
+      <input type="password" id="pub-pass" placeholder="رمز عبور" class="fi" style="width:100%"/>
+      <button class="btn-primary" id="pub-login-btn" onclick="doPublicLogin()">ورود</button>
+    </div>
+    <!-- register -->
+    <div id="pub-reg-form" style="width:100%;display:none;flex-direction:column;gap:10px">
+      <input type="text" id="reg-name" placeholder="نام و نام خانوادگی *" class="fi" style="width:100%"/>
+      <select id="reg-grade" class="fi" style="width:100%">
+        <option value="">پایه تحصیلی *</option>
+        <option>دهم</option><option>یازدهم</option><option>دوازدهم</option>
+      </select>
+      <input type="text" id="reg-city" placeholder="شهر *" class="fi" style="width:100%"/>
+      <input type="text" id="reg-school" placeholder="مدرسه / موسسه *" class="fi" style="width:100%"/>
+      <input type="password" id="reg-pass" placeholder="رمز عبور *" class="fi" style="width:100%"/>
+      <button class="btn-primary" id="pub-reg-btn" onclick="doPublicRegister()">ثبت‌نام</button>
+    </div>
+    <div class="lerr" id="lerr-public"></div>
+    <button class="back-role" onclick="backToRole()">← بازگشت</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="tb">
+    <div class="tb-brand" id="tb-brand">📚 سامانه مطالعه</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="tb-user" id="tb-user"></span>
+      <button class="btn-out" onclick="doLogout()">خروج</button>
+    </div>
+  </div>
+  <div class="main" id="admin-layout" style="display:none">
+    <nav class="sb">
+      <div class="sb-lbl">منو</div>
+      <button class="sb-btn on" id="nav-d" onclick="showAdminPage('dashboard')">📊 داشبورد</button>
+      <button class="sb-btn" id="nav-s" onclick="showAdminPage('students')">👥 دانش‌آموزان</button>
+      <button class="sb-btn" id="nav-r" onclick="showAdminPage('global-report')">🏆 رتبه‌بندی</button>
+      <button class="sb-btn" id="nav-c" onclick="showAdminPage('content')">📚 کتابخانه محتوا</button>
+      <button class="sb-btn" id="nav-sup" onclick="showAdminPage('supports')">🛡️ پشتیبانان</button>
+    </nav>
+    <main class="ct-admin" id="ct-admin"></main>
+  </div>
+  <div id="student-layout" style="display:none;flex:1;overflow-y:auto">
+    <div class="ct" id="ct-student"></div>
+  </div>
+  <div id="public-layout" style="display:none;flex:1;overflow-y:auto">
+    <div class="public-dash" id="ct-public"></div>
+  </div>
+  <div id="support-layout" style="display:none;flex:1;overflow-y:auto">
+    <div id="ct-support"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbx40Avvwno-YK5qhveO1pQRCoLuquUaW1M4wFK3tyF3mCYuCuC4K77oTxYCH3Aun5va/exec';
+
+const DAYS = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+const SPEC_SUBJECTS = [
+  {key:'bio', name:'زیست',        color:'#34d399'},
+  {key:'phy', name:'فیزیک',       color:'#5b9af8'},
+  {key:'chem',name:'شیمی',        color:'#f59e0b'},
+  {key:'math',name:'ریاضی',       color:'#c084fc'},
+  {key:'geo', name:'زمین‌شناسی',  color:'#f87171'},
+];
+const GEN_SUBJECTS = [
+  {key:'lit',     name:'ادبیات', color:'#e879f9'},
+  {key:'arabic',  name:'عربی',   color:'#fb923c'},
+  {key:'religion',name:'دینی',   color:'#a3e635'},
+  {key:'lang',    name:'زبان',   color:'#38bdf8'},
+];
+const ALL_SUBJECTS = [...SPEC_SUBJECTS, ...GEN_SUBJECTS];
+const TIME_SLOTS = [
+  {key:'s1', label:'۸ صبح تا ۱۲ ظهر',   cls:'slot-morning', icon:'🌅'},
+  {key:'s2', label:'۱۲ ظهر تا ۴ عصر',    cls:'slot-noon',    icon:'☀️'},
+  {key:'s3', label:'۴ عصر تا ۸ شب',      cls:'slot-evening', icon:'🌆'},
+  {key:'s4', label:'۸ شب تا ۱۲ شب',      cls:'slot-night',   icon:'🌙'},
+];
+const MOTIVATIONS = [
+  '💪 امروز هم یک قدم جلوتر!','🌟 تلاش تو ارزش داره!',
+  '🚀 هر ساعت مطالعه آینده‌ات رو روشن‌تر می‌کنه',
+  '🎯 تمرکز کن، می‌تونی!','📚 هر صفحه فاصله‌ات با موفقیت رو کم می‌کنه',
+];
+
+/* ── API ── */
+function api(payload) {
+  const url = API_URL + '?data=' + encodeURIComponent(JSON.stringify(payload));
+  return fetch(url).then(r => r.json()).catch(() => ({ok:false, error:'خطا در اتصال به سرور'}));
+}
+
+/* ── UTILS ── */
+function showLo(msg='در حال بارگذاری...'){
+  let el=document.getElementById('lo-el');
+  if(!el){el=document.createElement('div');el.id='lo-el';el.className='lo';
+    el.innerHTML=`<div class="spinner"></div><div class="lo-t">${msg}</div>`;
+    document.body.appendChild(el);}
+}
+function hideLo(){const el=document.getElementById('lo-el');if(el)el.remove();}
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2700);
+}
+function weekLabel(w){return 'هفته '+(w+1);}
+function medalClass(r){return r===1?'gold':r===2?'silver':r===3?'bronze':'';}
+function medalEmoji(r){return r===1?'🥇':r===2?'🥈':r===3?'🥉':'#'+r;}
+
+/* ══ ROLE / LOGIN ══ */
+function showLogin(role){
+  document.getElementById('role-select').style.display='none';
+  document.getElementById('login').classList.add('on');
+  document.getElementById('lc-admin').style.display = role==='admin'?'flex':'none';
+  document.getElementById('lc-student').style.display = role==='student'?'flex':'none';
+  document.getElementById('lc-public').style.display = role==='public'?'flex':'none';
+  document.getElementById('lc-support').style.display = role==='support'?'flex':'none';
+}
+function backToRole(){
+  document.getElementById('login').classList.remove('on');
+  document.getElementById('role-select').style.display='flex';
+  document.getElementById('lerr-admin').textContent='';
+  document.getElementById('lerr-student').textContent='';
+  document.getElementById('lerr-public').textContent='';
+  document.getElementById('lerr-support').textContent='';
+}
+function pubTab(tab){
+  document.getElementById('pub-login-form').style.display=tab==='login'?'flex':'none';
+  document.getElementById('pub-reg-form').style.display=tab==='reg'?'flex':'none';
+  const loginBtn=document.getElementById('pub-tab-login');
+  const regBtn=document.getElementById('pub-tab-reg');
+  if(tab==='login'){
+    loginBtn.style.borderColor='var(--a1)';loginBtn.style.background='rgba(124,95,245,.2)';loginBtn.style.color='var(--a3)';
+    regBtn.style.borderColor='var(--border)';regBtn.style.background='var(--surface)';regBtn.style.color='var(--muted)';
+  } else {
+    regBtn.style.borderColor='var(--a1)';regBtn.style.background='rgba(124,95,245,.2)';regBtn.style.color='var(--a3)';
+    loginBtn.style.borderColor='var(--border)';loginBtn.style.background='var(--surface)';loginBtn.style.color='var(--muted)';
+  }
+}
+
+async function doAdminLogin(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value;
+  const btn=document.getElementById('login-btn-admin');
+  btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  const r=await api({action:'adminLogin',username:u,password:p});
+  if(r.ok){
+    document.getElementById('login').classList.remove('on');
+    document.getElementById('app').style.display='flex';
+    document.getElementById('admin-layout').style.display='flex';
+    document.getElementById('tb-brand').textContent='📚 پنل مشاور';
+    showAdminPage('dashboard');
+  } else {
+    document.getElementById('lerr-admin').textContent=r.error||'خطا';
+  }
+  btn.innerHTML='ورود';btn.disabled=false;
+}
+document.getElementById('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doAdminLogin();});
+
+/* ── Student state ── */
+let me=null, myLog={}, myPlan={}, myGoals={}, currentWeekS=0, currentDayS=0, currentTopTab='report', chartsS={};
+
+async function doStudentLogin(){
+  const code=document.getElementById('code-inp').value.trim().toUpperCase();
+  if(code.length<4){document.getElementById('lerr-student').textContent='کد را کامل وارد کنید';return;}
+  const btn=document.getElementById('login-btn-student');
+  btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  const r=await api({action:'studentLogin',code});
+  if(r.ok){
+    me=r.student;
+    document.getElementById('login').classList.remove('on');
+    document.getElementById('app').style.display='flex';
+    document.getElementById('student-layout').style.display='block';
+    document.getElementById('tb-brand').textContent='📖 پنل مطالعه';
+    document.getElementById('tb-user').textContent=me.name;
+    showLo('بارگذاری اطلاعات...');
+    const [lr, pr, gr] = await Promise.all([
+      api({action:'getLog',studentId:me.id}),
+      api({action:'getPlan',studentId:me.id}),
+      api({action:'getGoals',studentId:me.id}),
+    ]);
+    if(lr.ok) myLog=lr.data||{};
+    if(pr.ok) myPlan=pr.data||{};
+    if(gr.ok) myGoals=gr.data||{};
+    // تعیین آخرین هفته
+    const weeks = Object.keys(myLog).map(Number);
+    currentWeekS = weeks.length ? Math.max(...weeks) : 0;
+    // بارگذاری تاریخ هفته‌ها
+    await loadWeekDates('student_'+me.id);
+    hideLo();
+    renderStudentPage();
+    loadRankingInBackground();
+  } else {
+    document.getElementById('lerr-student').textContent=r.error||'کد اشتباه';
+  }
+  btn.innerHTML='ورود';btn.disabled=false;
+}
+document.getElementById('code-inp').addEventListener('keydown',e=>{if(e.key==='Enter')doStudentLogin();});
+
+let publicUser=null;
+
+async function doPublicLogin(){
+  const name=document.getElementById('pub-name').value.trim();
+  const pass=document.getElementById('pub-pass').value;
+  if(!name||!pass){document.getElementById('lerr-public').textContent='همه فیلدها را پر کنید';return;}
+  const btn=document.getElementById('pub-login-btn');
+  btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  const r=await api({action:'loginPublic',fullName:name,password:pass});
+  if(r.ok){
+    publicUser=r.user;
+    document.getElementById('login').classList.remove('on');
+    document.getElementById('app').style.display='flex';
+    document.getElementById('public-layout').style.display='block';
+    document.getElementById('tb-brand').textContent='🌐 محتوای مشاوره';
+    document.getElementById('tb-user').textContent=publicUser.fullName;
+    renderPublicDash();
+  } else {
+    document.getElementById('lerr-public').textContent=r.error||'خطا';
+  }
+  btn.innerHTML='ورود';btn.disabled=false;
+}
+
+async function doPublicRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const grade=document.getElementById('reg-grade').value;
+  const city=document.getElementById('reg-city').value.trim();
+  const school=document.getElementById('reg-school').value.trim();
+  const pass=document.getElementById('reg-pass').value;
+  if(!name||!grade||!city||!school||!pass){document.getElementById('lerr-public').textContent='همه فیلدها الزامی است';return;}
+  const btn=document.getElementById('pub-reg-btn');
+  btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  const r=await api({action:'registerPublic',fullName:name,grade,city,school,password:pass});
+  if(r.ok){
+    publicUser=r.user;
+    document.getElementById('login').classList.remove('on');
+    document.getElementById('app').style.display='flex';
+    document.getElementById('public-layout').style.display='block';
+    document.getElementById('tb-brand').textContent='🌐 محتوای مشاوره';
+    document.getElementById('tb-user').textContent=publicUser.fullName;
+    renderPublicDash();
+  } else {
+    document.getElementById('lerr-public').textContent=r.error||'خطا';
+  }
+  btn.innerHTML='ثبت‌نام';btn.disabled=false;
+}
+
+function doLogout(){
+  me=null;myLog={};myPlan={};myGoals={};currentWeekS=0;currentDayS=0;currentTopTab='report';chartsS={};
+  allStudents=[];currentStudent=null;currentDayA=0;chartsA={};currentWeekA=0;publicUser=null;
+  supportUser=null;currentSupportStudent=null;currentSupportTab='profile';
+  weekDatesCache={};
+  document.getElementById('app').style.display='none';
+  document.getElementById('admin-layout').style.display='none';
+  document.getElementById('student-layout').style.display='none';
+  document.getElementById('public-layout').style.display='none';
+  document.getElementById('support-layout').style.display='none';
+  document.getElementById('lu').value='';document.getElementById('lp').value='';
+  document.getElementById('code-inp').value='';
+  document.getElementById('support-code-inp').value='';
+  document.getElementById('role-select').style.display='flex';
+}
+
+/* ══════════════════════════════
+   STUDENT PANEL
+══════════════════════════════ */
+function renderStudentPage(){
+  Object.values(chartsS).forEach(c=>{try{c.destroy();}catch(e){}});chartsS={};
+  const ct=document.getElementById('ct-student');
+  const weekLog=myLog[currentWeekS]||{};
+  const mot=MOTIVATIONS[Math.floor(Math.random()*MOTIVATIONS.length)];
+
+  // رتبه‌بندی از cache
+  const rankHtml = buildRankHtml();
+
+  // توصیه مشاور از برنامه هفته جاری
+  const planWeek=myPlan[currentWeekS]||{};
+  const anyDay=Object.values(planWeek)[0];
+  const advisorNote=anyDay?.advisorNote||'';
+
+  ct.innerHTML=`<div class="page">
+    <div class="welcome">
+      <div class="wav">${me.name[0]}</div>
+      <div>
+        <div class="wname">${me.name}</div>
+        <div class="wgrade">${me.grade}</div>
+        <div class="wmotivation">${mot}</div>
+      </div>
+    </div>
+
+    ${rankHtml}
+
+    ${advisorNote?`<div class="advisor-note-box">
+      <div class="an-title">💬 توصیه مشاور این هفته</div>
+      <div class="an-text">${advisorNote}</div>
+    </div>`:''}
+
+    <!-- week selector -->
+    <div class="week-bar">
+      <span class="week-label">📅</span>
+      <div class="week-nav">
+        <button class="wbtn" onclick="changeWeekS(-1)" ${currentWeekS===0?'disabled':''}>‹</button>
+        <span class="week-cur">${weekLabel(currentWeekS)}</span>
+        <button class="wbtn" onclick="changeWeekS(1)">›</button>
+      </div>
+      <button class="btn-new-week" onclick="newWeekS()">+ هفته جدید</button>
+    </div>
+    <div class="week-date-row" id="student-week-date-row">
+      <span class="week-date-label">📆 تاریخ ${weekLabel(currentWeekS)}:</span>
+      <input class="week-date-inp" type="text" id="student-week-date-inp"
+        placeholder="مثلاً ۱ تا ۷ فروردین"
+        value="${(weekDatesCache['student_'+me.id+'_'+currentWeekS])||''}"
+        onchange="saveStudentWeekDate(${currentWeekS},this.value)"/>
+    </div>
+
+    <!-- streak -->
+    <div class="card" style="margin-bottom:18px">
+      <div class="sec-title">📅 وضعیت ${weekLabel(currentWeekS)}</div>
+      <div class="streak-row">
+        ${DAYS.map((d,i)=>{
+          const dd=weekLog[i]||{};
+          const hasData=ALL_SUBJECTS.some(s=>parseFloat(((dd.subjects||{})[s.key]||{}).hours||0)>0);
+          const q=dd.quality;
+          const cl=q==='great'?'great-day':hasData?'done':'';
+          const em=q==='great'?'⭐':q==='avg'?'✅':q==='weak'?'⚠️':hasData?'✏️':'○';
+          return `<div class="sday ${cl}" title="${d}">${em}</div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- top tabs -->
+    <div class="top-tabs">
+      <button class="top-tab ${currentTopTab==='report'?'on':''}" onclick="switchTopTab('report')">📊 گزارش مطالعه</button>
+      <button class="top-tab ${currentTopTab==='plan'?'on':''}" onclick="switchTopTab('plan')">📋 برنامه مشاور</button>
+      <button class="top-tab ${currentTopTab==='goals'?'on':''}" onclick="switchTopTab('goals')">🎯 هدف‌گذاری</button>
+      <button class="top-tab ${currentTopTab==='content'?'on':''}" onclick="switchTopTab('content')">📚 محتوا</button>
+      <button class="top-tab ${currentTopTab==='messages'?'on':''}" onclick="switchTopTab('messages')">💬 پیام‌ها</button>
+    </div>
+
+    <div id="student-main-content"></div>
+  </div>`;
+
+  renderStudentTabContent();
+}
+
+function buildRankHtml(){
+  if(!lastRanking||!lastRanking.length) return '';
+  const me_rank=lastRanking.find(r=>r.id===me.id);
+  if(!me_rank) return '';
+  const total=lastRanking.length;
+  return `<div class="rank-box">
+    <div class="rank-medal">${medalEmoji(me_rank.rank)}</div>
+    <div class="rank-info">
+      <div class="rank-pos">رتبه ${me_rank.rank} از ${total}</div>
+      <div class="rank-desc">با ${me_rank.hours} ساعت مطالعه این هفته</div>
+    </div>
+  </div>`;
+}
+
+let lastRanking=[];
+async function loadRankingForStudent(){
+  const r=await api({action:'getRanking',weekIndex:currentWeekS});
+  if(r.ok) lastRanking=r.data||[];
+}
+
+function switchTopTab(tab){
+  currentTopTab=tab;
+  document.querySelectorAll('.top-tab').forEach((b,i)=>{
+    const tabs=['report','plan','goals','content','messages'];
+    b.classList.toggle('on',tabs[i]===tab);
+  });
+  renderStudentTabContent();
+}
+
+function renderStudentTabContent(){
+  const ct=document.getElementById('student-main-content');
+  if(!ct)return;
+  if(currentTopTab==='report') renderStudentReport(ct);
+  else if(currentTopTab==='plan') renderStudentPlan(ct);
+  else if(currentTopTab==='goals') renderStudentGoals(ct);
+  else if(currentTopTab==='content') renderStudentContent();
+  else if(currentTopTab==='messages') renderStudentMessages();
+}
+
+function changeWeekS(dir){
+  const newW=currentWeekS+dir;
+  if(newW<0)return;
+  currentWeekS=newW;
+  currentDayS=0;
+  renderStudentPage();
+}
+
+function newWeekS(){
+  const maxWeek=Math.max(...Object.keys(myLog).map(Number).concat([currentWeekS]));
+  currentWeekS=maxWeek+1;
+  currentDayS=0;
+  renderStudentPage();
+  toast('هفته '+(currentWeekS+1)+' شروع شد 🎉');
+}
+
+/* ── گزارش مطالعه ── */
+function renderStudentReport(ct){
+  const weekLog=myLog[currentWeekS]||{};
+  const wDate=weekDatesCache['student_'+me.id+'_'+currentWeekS]||'';
+  ct.innerHTML=`
+    ${wDate?`<div class="week-date-row"><span class="week-date-label">📆 تاریخ ${weekLabel(currentWeekS)}:</span><span class="week-date-badge">${wDate}</span></div>`:''}
+    <div class="day-tabs">
+      ${DAYS.map((d,i)=>`<button class="dtab ${i===currentDayS?'on':''}" onclick="switchDayS(${i})">${d}</button>`).join('')}
+      <button class="dtab rt ${currentDayS===7?'on':''}" onclick="switchDayS(7)">📊 گزارش هفتگی</button>
+    </div>
+    <div id="day-content-s"></div>`;
+  renderDayS(currentDayS);
+}
+
+function switchDayS(day){
+  if(currentDayS<7) collectCacheS(currentDayS);
+  currentDayS=day;
+  document.querySelectorAll('.dtab').forEach((b,i)=>b.classList.toggle('on',i===day));
+  renderDayS(day);
+}
+
+function renderDayS(day){
+  const dc=document.getElementById('day-content-s');
+  if(!dc)return;
+  if(day===7){renderMyWeeklyReport(dc);return;}
+  const weekLog=myLog[currentWeekS]||{};
+  const data=weekLog[day]||{subjects:{},goals:['','',''],quality:'',note:''};
+  const planDay=(myPlan[currentWeekS]||{})[day]||{};
+
+  dc.innerHTML=`
+    <div class="card">
+      <div class="sec-title">📖 مطالعه ${DAYS[day]} — ${weekLabel(currentWeekS)}</div>
+      <div class="sub-section">📗 دروس اختصاصی</div>
+      ${renderSubjectInputs(data, planDay, SPEC_SUBJECTS)}
+      <div class="sub-section" style="margin-top:18px">📘 دروس عمومی</div>
+      ${renderSubjectInputs(data, planDay, GEN_SUBJECTS)}
+    </div>
+    <div class="card">
+      <div class="sec-title">🎯 اهداف امروز</div>
+      ${[0,1,2].map(i=>`<div class="goal-item"><div class="gn">${i+1}</div>
+        <input class="fi" type="text" id="goal_${i}" placeholder="هدف ${i+1}..." value="${((data.goals||['','',''])[i])||''}" style="flex:1"/></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="sec-title">⭐ کیفیت روز</div>
+      <div class="qbtns">
+        <button class="qbtn ${data.quality==='great'?'q-great':''}" onclick="selQ('great',this)">😊 عالی</button>
+        <button class="qbtn ${data.quality==='avg'?'q-avg':''}" onclick="selQ('avg',this)">😐 متوسط</button>
+        <button class="qbtn ${data.quality==='weak'?'q-weak':''}" onclick="selQ('weak',this)">😔 ضعیف</button>
+      </div>
+      <textarea class="fi" id="day_note" rows="3" placeholder="امروز چطور پیش رفت؟..." style="resize:vertical">${data.note||''}</textarea>
+    </div>
+    <div class="card">
+      <div class="sec-title">📊 خلاصه امروز</div>
+      <div class="sumrow">
+        <div class="sumbox"><div class="sumval" id="sum-h">0</div><div class="sumlbl">ساعت مطالعه</div></div>
+        <div class="sumbox"><div class="sumval" id="sum-t">0</div><div class="sumlbl">تست و تمرین</div></div>
+      </div>
+      <button class="save-btn" onclick="saveDayS(${day})">💾 ذخیره ${DAYS[day]}</button>
+    </div>`;
+  updateSumS();
+}
+
+function renderSubjectInputs(data, planDay, subList){
+  return subList.map(sub=>{
+    const sd=(data.subjects||{})[sub.key]||{};
+    const planSub=(planDay.subjects||{})[sub.key]||{};
+    const targetH=parseFloat(planSub.hours||0)||0;
+    const actualH=parseFloat(sd.hours||0)||0;
+    const pct=targetH>0?Math.min((actualH/targetH)*100,100):0;
+    const overPct=targetH>0?Math.min(((actualH-targetH)/targetH)*100,0):0;
+    const barClass=actualH>=targetH?'compare-ok':'compare-low';
+    const planHint=targetH>0?`<span style="font-size:.7rem;color:var(--muted);margin-right:8px">هدف: ${targetH}h</span>`:'';
+    return `<div class="sub-row">
+      <div class="sub-name"><span class="dot" style="background:${sub.color}"></span>${sub.name}${planHint}</div>
+      <div class="fields-g">
+        <div><div class="fl">مبحث</div><input class="fi" id="${sub.key}_topic" placeholder="مبحث..." value="${sd.topic||''}"/></div>
+        <div><div class="fl">ساعت</div><input class="fi" type="number" id="${sub.key}_hours" min="0" step="0.25" placeholder="0" value="${sd.hours||''}" oninput="updateSumS()"/></div>
+        <div><div class="fl">تست</div><input class="fi" type="number" id="${sub.key}_total" min="0" placeholder="0" value="${sd.total||''}" oninput="updateSumS()"/></div>
+        <div><div class="fl">نزده</div><input class="fi" type="number" id="${sub.key}_skip" min="0" placeholder="0" value="${sd.skip||''}"/></div>
+        <div><div class="fl">غلط</div><input class="fi" type="number" id="${sub.key}_wrong" min="0" placeholder="0" value="${sd.wrong||''}"/></div>
+      </div>
+      ${targetH>0?`<div class="compare-bar"><div class="compare-fill ${barClass}" style="width:${pct}%"></div></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function selQ(q,el){
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('q-great','q-avg','q-weak'));
+  el.classList.add({great:'q-great',avg:'q-avg',weak:'q-weak'}[q]);
+}
+function updateSumS(){
+  let h=0,t=0;
+  ALL_SUBJECTS.forEach(s=>{
+    h+=parseFloat(document.getElementById(s.key+'_hours')?.value||0)||0;
+    t+=parseInt(document.getElementById(s.key+'_total')?.value||0)||0;
+  });
+  const sh=document.getElementById('sum-h');const st=document.getElementById('sum-t');
+  if(sh)sh.textContent=h.toFixed(1);if(st)st.textContent=t;
+}
+function collectDayS(){
+  const subjects={};
+  ALL_SUBJECTS.forEach(s=>{subjects[s.key]={
+    topic:document.getElementById(s.key+'_topic')?.value||'',
+    hours:parseFloat(document.getElementById(s.key+'_hours')?.value||0)||0,
+    total:parseInt(document.getElementById(s.key+'_total')?.value||0)||0,
+    skip:parseInt(document.getElementById(s.key+'_skip')?.value||0)||0,
+    wrong:parseInt(document.getElementById(s.key+'_wrong')?.value||0)||0,
+  };});
+  const goals=[0,1,2].map(i=>document.getElementById('goal_'+i)?.value||'');
+  const note=document.getElementById('day_note')?.value||'';
+  const qBtn=document.querySelector('.qbtn.q-great,.qbtn.q-avg,.qbtn.q-weak');
+  let quality='';
+  if(qBtn) quality=qBtn.classList.contains('q-great')?'great':qBtn.classList.contains('q-avg')?'avg':'weak';
+  return {subjects,goals,quality,note};
+}
+function collectCacheS(day){
+  try{
+    if(!myLog[currentWeekS]) myLog[currentWeekS]={};
+    myLog[currentWeekS][day]=collectDayS();
+  }catch(e){}
+}
+async function saveDayS(day){
+  const dayData=collectDayS();
+  if(!myLog[currentWeekS]) myLog[currentWeekS]={};
+  myLog[currentWeekS][day]=dayData;
+  showLo('ذخیره...');
+  const r=await api({action:'saveLog',studentId:me.id,weekIndex:currentWeekS,dayIndex:day,dayData});
+  hideLo();
+  if(r.ok){toast('ذخیره شد ✅');renderStudentPage();}
+  else toast('خطا: '+r.error);
+}
+
+function renderMyWeeklyReport(dc){
+  const weekLog=myLog[currentWeekS]||{};
+  const planWeek=myPlan[currentWeekS]||{};
+  const weekSubs=ALL_SUBJECTS.map(sub=>{
+    let h=0,t=0,th=0;
+    DAYS.forEach((_,i)=>{
+      const sd=(((weekLog[i]||{}).subjects)||{})[sub.key]||{};
+      h+=parseFloat(sd.hours||0)||0;t+=parseInt(sd.total||0)||0;
+      const ps=(((planWeek[i]||{}).subjects)||{})[sub.key]||{};
+      th+=parseFloat(ps.hours||0)||0;
+    });
+    return{...sub,hours:h,tests:t,targetHours:th};
+  });
+  const dayH=DAYS.map((_,i)=>ALL_SUBJECTS.reduce((s,sub)=>s+parseFloat((((weekLog[i]||{}).subjects||{})[sub.key]||{}).hours||0),0));
+  const totalH=weekSubs.reduce((s,r)=>s+r.hours,0);
+  const totalT=weekSubs.reduce((s,r)=>s+r.tests,0);
+  const qGreat=DAYS.filter((_,i)=>(weekLog[i]||{}).quality==='great').length;
+
+  dc.innerHTML=`
+    <div class="sumrow">
+      <div class="sumbox"><div class="sumval">${totalH.toFixed(1)}</div><div class="sumlbl">کل ساعت هفته</div></div>
+      <div class="sumbox"><div class="sumval">${totalT}</div><div class="sumlbl">کل تست هفته</div></div>
+      <div class="sumbox"><div class="sumval">${qGreat}</div><div class="sumlbl">روز عالی 😊</div></div>
+    </div>
+    <div class="card"><div class="sec-title">📋 جدول هفتگی</div>
+      <div style="overflow-x:auto"><table class="rtable">
+        <thead><tr><th>درس</th><th>ساعت واقعی</th><th>ساعت هدف</th><th>تست</th></tr></thead>
+        <tbody>${weekSubs.map(s=>{
+          const pct=s.targetHours>0?Math.min((s.hours/s.targetHours)*100,100):0;
+          const barClass=s.hours>=s.targetHours&&s.targetHours>0?'compare-ok':'compare-low';
+          return `<tr>
+            <td><span class="dot" style="background:${s.color};display:inline-block;margin-left:6px;width:7px;height:7px;border-radius:50%"></span>${s.name}</td>
+            <td>${s.hours.toFixed(1)}</td>
+            <td>${s.targetHours>0?s.targetHours.toFixed(1):'—'}</td>
+            <td>${s.tests}</td>
+          </tr>
+          ${s.targetHours>0?`<tr><td colspan="4" style="padding:2px 12px 8px"><div class="compare-bar"><div class="compare-fill ${barClass}" style="width:${pct}%"></div></div></td></tr>`:''}`;
+        }).join('')}</tbody>
+      </table></div>
+    </div>
+    <div class="chart-card"><div class="ct-title">📊 ساعت مطالعه روزانه</div><canvas id="ch-bars"></canvas></div>
+    <div class="chart-card"><div class="ct-title">📚 توزیع بین دروس</div><canvas id="ch-pies"></canvas></div>`;
+
+  setTimeout(()=>{
+    chartsS['bar']=new Chart(document.getElementById('ch-bars').getContext('2d'),{type:'bar',
+      data:{labels:DAYS,datasets:[{label:'ساعت',data:dayH,backgroundColor:dayH.map((_,i)=>`hsla(${245+i*14},75%,65%,.82)`),borderRadius:7}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8b82b0',font:{family:'Vazirmatn'}},grid:{color:'rgba(46,40,80,.5)'}},y:{ticks:{color:'#8b82b0',font:{family:'Vazirmatn'}},grid:{color:'rgba(46,40,80,.5)'}}}}});
+    chartsS['pie']=new Chart(document.getElementById('ch-pies').getContext('2d'),{type:'doughnut',
+      data:{labels:weekSubs.map(s=>s.name),datasets:[{data:weekSubs.map(s=>s.hours),backgroundColor:weekSubs.map(s=>s.color),borderWidth:0,hoverOffset:8}]},
+      options:{responsive:true,plugins:{legend:{labels:{color:'#e8e2ff',font:{family:'Vazirmatn'},padding:10}}}}});
+  },100);
+}
+
+/* ── برنامه مشاور (نمایش) ── */
+function renderStudentPlan(ct){
+  const planWeek=myPlan[currentWeekS]||{};
+  const hasAnyDay=Object.keys(planWeek).length>0;
+  if(!hasAnyDay){
+    ct.innerHTML=`<div class="empty"><div class="ei">📋</div><p>مشاور هنوز برنامه‌ای برای ${weekLabel(currentWeekS)} ثبت نکرده است.</p></div>`;
+    return;
+  }
+  ct.innerHTML=`
+    <div class="day-tabs">
+      ${DAYS.map((d,i)=>`<button class="dtab ${i===currentDayS?'on':''}" onclick="switchPlanDayS(${i})">${d}</button>`).join('')}
+    </div>
+    <div id="plan-day-content-s"></div>`;
+  renderPlanDayS(currentDayS);
+}
+
+function switchPlanDayS(day){
+  currentDayS=day;
+  document.querySelectorAll('.dtab').forEach((b,i)=>b.classList.toggle('on',i===day));
+  renderPlanDayS(day);
+}
+
+function renderPlanDayS(day){
+  const dc=document.getElementById('plan-day-content-s');
+  if(!dc)return;
+  const planDay=(myPlan[currentWeekS]||{})[day]||{};
+  const subs=planDay.subjects||{};
+  const nightRoutine=planDay.nightRoutine||'';
+
+  if(!Object.keys(subs).length&&!nightRoutine){
+    dc.innerHTML=`<div style="text-align:center;padding:40px;color:var(--muted)">برنامه‌ای برای ${DAYS[day]} ثبت نشده</div>`;
+    return;
+  }
+
+  dc.innerHTML=`
+    <div class="card">
+      <div class="sec-title">📋 برنامه ${DAYS[day]} — ${weekLabel(currentWeekS)}</div>
+      <div class="sub-section">📗 دروس اختصاصی</div>
+      ${SPEC_SUBJECTS.map(sub=>{
+        const s=subs[sub.key]||{};
+        if(!s.topic&&!s.hours&&!s.tests)return '';
+        return `<div class="sub-row">
+          <div class="sub-name"><span class="dot" style="background:${sub.color}"></span>${sub.name}</div>
+          <div style="display:flex;gap:16px;font-size:.85rem;color:var(--text);flex-wrap:wrap">
+            ${s.topic?`<span>📖 ${s.topic}</span>`:''}
+            ${s.hours?`<span>⏱ ${s.hours} ساعت</span>`:''}
+            ${s.tests?`<span>✏️ ${s.tests} تست</span>`:''}
+          </div>
+        </div>`;
+      }).join('')}
+      <div class="sub-section" style="margin-top:18px">📘 دروس عمومی</div>
+      ${GEN_SUBJECTS.map(sub=>{
+        const s=subs[sub.key]||{};
+        if(!s.topic&&!s.hours&&!s.tests)return '';
+        return `<div class="sub-row">
+          <div class="sub-name"><span class="dot" style="background:${sub.color}"></span>${sub.name}</div>
+          <div style="display:flex;gap:16px;font-size:.85rem;color:var(--text);flex-wrap:wrap">
+            ${s.topic?`<span>📖 ${s.topic}</span>`:''}
+            ${s.hours?`<span>⏱ ${s.hours} ساعت</span>`:''}
+            ${s.tests?`<span>✏️ ${s.tests} تست</span>`:''}
+          </div>
+        </div>`;
+      }).join('')}
+      ${nightRoutine?`<div class="sub-section" style="margin-top:18px;border-right-color:var(--a3)">🌙 روتین شبانه</div>
+        <div style="font-size:.88rem;line-height:1.8;color:var(--text);padding:10px 0">${nightRoutine}</div>`:''}
+    </div>`;
+}
+
+/* ── هدف‌گذاری ── */
+function renderStudentGoals(ct){
+  ct.innerHTML=`
+    <div class="day-tabs">
+      ${DAYS.map((d,i)=>`<button class="dtab ${i===currentDayS?'on':''}" onclick="switchGoalDayS(${i})">${d}</button>`).join('')}
+    </div>
+    <div id="goals-day-content-s"></div>`;
+  renderGoalDayS(currentDayS);
+}
+
+function switchGoalDayS(day){
+  currentDayS=day;
+  document.querySelectorAll('.dtab').forEach((b,i)=>b.classList.toggle('on',i===day));
+  renderGoalDayS(day);
+}
+
+function renderGoalDayS(day){
+  const dc=document.getElementById('goals-day-content-s');
+  if(!dc)return;
+  const dayGoals=((myGoals[currentWeekS]||{})[day])||{};
+
+  dc.innerHTML=`
+    <div class="card">
+      <div class="sec-title">🎯 هدف‌گذاری ${DAYS[day]} — ${weekLabel(currentWeekS)}</div>
+      ${TIME_SLOTS.map(slot=>`
+        <div class="slot-card">
+          <div class="slot-header">
+            <span class="slot-badge ${slot.cls}">${slot.icon} ${slot.label}</span>
+          </div>
+          <textarea class="fi" id="slot_${slot.key}" rows="3" placeholder="چه درسی می‌خوای بخونی؟ مثلاً: ژنتیک فصل ۳ + ۲۰ تست شیمی..." style="resize:vertical">${dayGoals[slot.key]||''}</textarea>
+        </div>`).join('')}
+      <button class="save-btn" style="margin-top:10px" onclick="saveGoalDayS(${day})">💾 ذخیره هدف‌های ${DAYS[day]}</button>
+    </div>`;
+}
+
+async function saveGoalDayS(day){
+  const slots={};
+  TIME_SLOTS.forEach(s=>{slots[s.key]=document.getElementById('slot_'+s.key)?.value||'';});
+  if(!myGoals[currentWeekS]) myGoals[currentWeekS]={};
+  myGoals[currentWeekS][day]=slots;
+  showLo('ذخیره...');
+  const r=await api({action:'saveGoals',studentId:me.id,weekIndex:currentWeekS,dayIndex:day,slots});
+  hideLo();
+  if(r.ok) toast('هدف‌های '+DAYS[day]+' ذخیره شد ✅');
+  else toast('خطا: '+r.error);
+}
+
+/* ── بارگذاری رتبه‌بندی در بکگراند ── */
+async function loadStudentRanking(){
+  const r=await api({action:'getRanking',weekIndex:currentWeekS});
+  if(r.ok){lastRanking=r.data||[];renderStudentPage();}
+}
+
+// بار اول رتبه رو بعد از لاگین بارگذاری می‌کنیم
+const origDoStudentLogin=doStudentLogin;
+
+/* ══════════════════════════════
+   ADMIN PANEL
+══════════════════════════════ */
+let allStudents=[], currentStudent=null, currentDayA=0, chartsA={}, currentWeekA=0;
+
+function showAdminPage(page,extra){
+  Object.values(chartsA).forEach(c=>{try{c.destroy();}catch(e){}});chartsA={};
+  ['d','s','r','c','sup'].forEach(k=>document.getElementById('nav-'+k)?.classList.remove('on'));
+  if(page==='dashboard'){document.getElementById('nav-d').classList.add('on');renderDashboard();}
+  else if(page==='students'){document.getElementById('nav-s').classList.add('on');renderAdminStudents();}
+  else if(page==='global-report'){document.getElementById('nav-r').classList.add('on');renderGlobalReport();}
+  else if(page==='content'){document.getElementById('nav-c').classList.add('on');renderContentAdmin();}
+  else if(page==='supports'){document.getElementById('nav-sup').classList.add('on');renderAdminSupports();}
+  else if(page==='detail'){renderAdminDetail(extra);}
+  else if(page==='messages'){renderMessagesAdmin(extra);}
+}
+
+async function renderAdminStudents(){
+  const ct=document.getElementById('ct-admin');
+  ct.innerHTML=`<div class="page"><div class="ph"><div><h1>دانش‌آموزان</h1><p>مدیریت و مشاهده گزارش</p></div>
+    <button class="btn-add" onclick="toggleAdd()">+ افزودن دانش‌آموز</button></div>
+    <div class="card add-form" id="add-form">
+      <div class="sec-title">➕ دانش‌آموز جدید</div>
+      <div class="frow">
+        <div class="fg-a"><label>نام</label><input class="fi" id="ns-name" placeholder="نام و نام خانوادگی"/></div>
+        <div class="fg-a"><label>پایه</label><select class="fi" id="ns-grade"><option>دهم</option><option>یازدهم</option><option>دوازدهم</option></select></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" style="width:auto;padding:9px 26px" onclick="addStudent()">ثبت</button>
+        <button class="btn-sec" onclick="toggleAdd()">انصراف</button>
+      </div>
+    </div>
+    <div id="sg-wrap"><div style="text-align:center;padding:40px;color:var(--muted)"><span class="spinner"></span></div></div>
+  </div>`;
+  showLo('بارگذاری...');
+  const r=await api({action:'getStudents'});
+  allStudents=r.data||[];
+  renderStudentGrid();
+  hideLo();
+}
+
+function renderStudentGrid(){
+  const wrap=document.getElementById('sg-wrap');if(!wrap)return;
+  if(!allStudents.length){wrap.innerHTML=`<div class="empty"><div class="ei">🎓</div><p>هنوز دانش‌آموزی ثبت نشده.</p></div>`;return;}
+  wrap.innerHTML=`<div class="sg">${allStudents.map(s=>`
+    <div class="sc">
+      <div class="sc-name">👤 ${s.name}</div>
+      <div class="sc-grade">${s.grade}</div>
+      <div class="sc-code">🔑 ${s.code}</div>
+      <div class="sc-actions">
+        <button class="btn-xs btn-view" onclick="openStudent('${s.id}')">گزارش</button>
+        <button class="btn-xs btn-view" style="background:linear-gradient(135deg,#34d399,#059669)" onclick="openStudentPlan('${s.id}')">برنامه</button>
+        <button class="btn-xs btn-copy" onclick="copyCode('${s.code}')">کپی کد</button>
+        <button class="btn-xs btn-del" onclick="deleteStudent('${s.id}')">حذف</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function toggleAdd(){document.getElementById('add-form').classList.toggle('open');}
+async function addStudent(){
+  const name=document.getElementById('ns-name').value.trim();
+  const grade=document.getElementById('ns-grade').value;
+  if(!name){toast('نام را وارد کنید');return;}
+  showLo('ثبت...');
+  const r=await api({action:'addStudent',name,grade});
+  hideLo();
+  if(r.ok){toast('دانش‌آموز ثبت شد ✅ — کد: '+r.student.code);renderAdminStudents();}
+  else toast('خطا: '+r.error);
+}
+async function deleteStudent(id){
+  if(!confirm('از حذف مطمئنید؟'))return;
+  showLo('حذف...');
+  const r=await api({action:'deleteStudent',id});
+  hideLo();
+  if(r.ok){toast('حذف شد');renderAdminStudents();}
+}
+async function openStudent(id){
+  currentStudent=allStudents.find(s=>s.id===id);
+  currentDayA=0;currentWeekA=0;
+  showAdminPage('detail',{mode:'report',id});
+}
+async function openStudentPlan(id){
+  currentStudent=allStudents.find(s=>s.id===id);
+  currentDayA=0;currentWeekA=0;
+  showAdminPage('detail',{mode:'plan',id});
+}
+
+let adminMode='report'; // 'report' | 'plan'
+let adminStudentLog={}, adminStudentPlan={};
+
+async function renderAdminDetail(extra){
+  const s=currentStudent;
+  const mode=extra?.mode||'report';
+  adminMode=mode;
+  const ct=document.getElementById('ct-admin');
+
+  ct.innerHTML=`<div class="page">
+    <button class="back-btn" onclick="showAdminPage('students')">← بازگشت</button>
+    <div class="sinfo">
+      <div class="av">${s.name[0]}</div>
+      <div><div class="sinfo-n">${s.name}</div><div class="sinfo-g">${s.grade}</div>
+        <div class="code-badge">🔑 ${s.code}</div></div>
+    </div>
+
+    <!-- week bar -->
+    <div class="week-bar">
+      <span class="week-label">📅</span>
+      <div class="week-nav">
+        <button class="wbtn" onclick="changeWeekA(-1)" ${currentWeekA===0?'disabled':''}>‹</button>
+        <span class="week-cur">${weekLabel(currentWeekA)}</span>
+        <button class="wbtn" onclick="changeWeekA(1)">›</button>
+      </div>
+    </div>
+    <div class="week-date-row">
+      <span class="week-date-label">📆 تاریخ ${weekLabel(currentWeekA)}:</span>
+      <input class="week-date-inp" type="text" id="admin-week-date-inp"
+        placeholder="مثلاً ۱ تا ۷ فروردین"
+        value="${(weekDatesCache['student_'+s.id+'_'+currentWeekA])||''}"
+        onchange="saveAdminWeekDate(${currentWeekA},this.value)"/>
+    </div>
+
+    <!-- mode tabs -->
+    <div class="top-tabs">
+      <button class="top-tab ${mode==='report'?'on':''}" onclick="switchAdminMode('report')">📊 گزارش دانش‌آموز</button>
+      <button class="top-tab ${mode==='plan'?'on':''}" onclick="switchAdminMode('plan')">📋 برنامه مشاور</button>
+    </div>
+
+    <div id="admin-detail-content"></div>
+  </div>`;
+
+  showLo('بارگذاری...');
+  const sid=s.id;
+  const [lr,pr]=await Promise.all([
+    api({action:'getLog',studentId:sid}),
+    api({action:'getPlan',studentId:sid}),
+  ]);
+  if(lr.ok) adminStudentLog=lr.data||{};
+  if(pr.ok) adminStudentPlan=pr.data||{};
+  await loadWeekDates('student_'+sid);
+  hideLo();
+  renderAdminDetailContent();
+}
+
+function switchAdminMode(mode){
+  adminMode=mode;
+  document.querySelectorAll('.top-tab').forEach((b,i)=>b.classList.toggle('on',i===(mode==='report'?0:1)));
+  currentDayA=0;
+  renderAdminDetailContent();
+}
+
+function changeWeekA(dir){
+  const newW=currentWeekA+dir;
+  if(newW<0)return;
+  currentWeekA=newW;
+  // update week-cur
+  document.querySelector('.week-cur').textContent=weekLabel(currentWeekA);
+  document.querySelector('.wbtn').disabled=currentWeekA===0;
+  renderAdminDetailContent();
+}
+
+function renderAdminDetailContent(){
+  const dc=document.getElementById('admin-detail-content');
+  if(!dc)return;
+  if(adminMode==='report') renderAdminReport(dc);
+  else renderAdminPlanEditor(dc);
+}
+
+/* ── گزارش دانش‌آموز در پنل ادمین ── */
+function renderAdminReport(dc){
+  dc.innerHTML=`
+    <div class="week-date-row">
+      <span class="week-date-label">📆 تاریخ ${weekLabel(currentWeekA)}:</span>
+      <input class="week-date-inp" type="text" id="admin-report-week-date"
+        placeholder="مثلاً ۱ تا ۷ فروردین"
+        value="${weekDatesCache['student_'+(currentStudent?.id||'')+'_'+currentWeekA]||''}"
+        onchange="saveAdminWeekDate(${currentWeekA},this.value)"/>
+    </div>
+    <div class="day-tabs">
+      ${DAYS.map((d,i)=>`<button class="dtab ${i===currentDayA?'on':''}" onclick="switchDayA(${i})">${d}</button>`).join('')}
+      <button class="dtab rt ${currentDayA===7?'on':''}" onclick="switchDayA(7)">📊 گزارش هفتگی</button>
+    </div>
+    <div id="day-content-a"></div>`;
+  loadDayA(currentDayA);
+}
+
+function switchDayA(day){
+  currentDayA=day;
+  document.querySelectorAll('.dtab').forEach((b,i)=>b.classList.toggle('on',i===day));
+  loadDayA(day);
+}
+
+function loadDayA(day){
+  const dc=document.getElementById('day-content-a');if(!dc)return;
+  if(day===7){renderAdminWeeklyReport(dc);return;}
+  const weekLog=adminStudentLog[currentWeekA]||{};
+  const data=weekLog[day]||{subjects:{},goals:['','',''],quality:'',note:''};
+  renderAdminDayForm(dc,day,data);
+}
+
+function renderAdminDayForm(dc,day,data){
+  dc.innerHTML=`
+    <div class="card">
+      <div class="sec-title">📖 گزارش ${DAYS[day]} — ${weekLabel(currentWeekA)}</div>
+      <div class="sub-section">📗 دروس اختصاصی</div>
+      ${renderAdminSubInputs(data,SPEC_SUBJECTS)}
+      <div class="sub-section" style="margin-top:18px">📘 دروس عمومی</div>
+      ${renderAdminSubInputs(data,GEN_SUBJECTS)}
+    </div>
+    <div class="card">
+      <div class="sec-title">⭐ کیفیت</div>
+      <div class="qbtns">
+        <button class="qbtn ${data.quality==='great'?'q-great':''}" onclick="selQ('great',this)">😊 عالی</button>
+        <button class="qbtn ${data.quality==='avg'?'q-avg':''}" onclick="selQ('avg',this)">😐 متوسط</button>
+        <button class="qbtn ${data.quality==='weak'?'q-weak':''}" onclick="selQ('weak',this)">😔 ضعیف</button>
+      </div>
+      <textarea class="fi" id="day_note" rows="2" style="resize:vertical">${data.note||''}</textarea>
+    </div>
+    <div class="card">
+      <div class="sumrow">
+        <div class="sumbox"><div class="sumval" id="sum-h">0</div><div class="sumlbl">ساعت</div></div>
+        <div class="sumbox"><div class="sumval" id="sum-t">0</div><div class="sumlbl">تست</div></div>
+      </div>
+      <button class="save-btn" onclick="saveDayA(${day})">💾 ذخیره ${DAYS[day]}</button>
+    </div>`;
+  updateSumA();
+}
+
+function renderAdminSubInputs(data,subList){
+  return subList.map(sub=>{
+    const sd=(data.subjects||{})[sub.key]||{};
+    return `<div class="sub-row">
+      <div class="sub-name"><span class="dot" style="background:${sub.color}"></span>${sub.name}</div>
+      <div class="fields-g">
+        <div><div class="fl">مبحث</div><input class="fi" id="${sub.key}_topic" value="${sd.topic||''}" placeholder="مبحث..."/></div>
+        <div><div class="fl">ساعت</div><input class="fi" type="number" id="${sub.key}_hours" min="0" step="0.25" value="${sd.hours||''}" placeholder="0" oninput="updateSumA()"/></div>
+        <div><div class="fl">تست</div><input class="fi" type="number" id="${sub.key}_total" min="0" value="${sd.total||''}" placeholder="0" oninput="updateSumA()"/></div>
+        <div><div class="fl">نزده</div><input class="fi" type="number" id="${sub.key}_skip" min="0" value="${sd.skip||''}" placeholder="0"/></div>
+        <div><div class="fl">غلط</div><input class="fi" type="number" id="${sub.key}_wrong" min="0" value="${sd.wrong||''}" placeholder="0"/></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateSumA(){
+  let h=0,t=0;
+  ALL_SUBJECTS.forEach(s=>{h+=parseFloat(document.getElementById(s.key+'_hours')?.value||0)||0;t+=parseInt(document.getElementById(s.key+'_total')?.value||0)||0;});
+  const sh=document.getElementById('sum-h');const st=document.getElementById('sum-t');
+  if(sh)sh.textContent=h.toFixed(1);if(st)st.textContent=t;
+}
+function collectDayA(){
+  const subjects={};
+  ALL_SUBJECTS.forEach(s=>{subjects[s.key]={
+    topic:document.getElementById(s.key+'_topic')?.value||'',
+    hours:parseFloat(document.getElementById(s.key+'_hours')?.value||0)||0,
+    total:parseInt(document.getElementById(s.key+'_total')?.value||0)||0,
+    skip:parseInt(document.getElementById(s.key+'_skip')?.value||0)||0,
+    wrong:parseInt(document.getElementById(s.key+'_wrong')?.value||0)||0,
+  };});
+  const note=document.getElementById('day_note')?.value||'';
+  const qBtn=document.querySelector('.qbtn.q-great,.qbtn.q-avg,.qbtn.q-weak');
+  let quality='';
+  if(qBtn) quality=qBtn.classList.contains('q-great')?'great':qBtn.classList.contains('q-avg')?'avg':'weak';
+  return {subjects,goals:['','',''],quality,note};
+}
+async function saveDayA(day){
+  const dayData=collectDayA();
+  showLo('ذخیره...');
+  const r=await api({action:'saveLog',studentId:currentStudent.id,weekIndex:currentWeekA,dayIndex:day,dayData});
+  hideLo();
+  if(r.ok){if(!adminStudentLog[currentWeekA])adminStudentLog[currentWeekA]={};adminStudentLog[currentWeekA][day]=dayData;toast('ذخیره شد ✅');}
+  else toast('خطا: '+r.error);
+}
+
+function renderAdminWeeklyReport(dc){
+  const weekLog=adminStudentLog[currentWeekA]||{};
+  const planWeek=adminStudentPlan[currentWeekA]||{};
+  const weekSubs=ALL_SUBJECTS.map(sub=>{
+    let h=0,t=0,th=0;
+    DAYS.forEach((_,i)=>{
+      const sd=(((weekLog[i]||{}).subjects)||{})[sub.key]||{};
+      h+=parseFloat(sd.hours||0)||0;t+=parseInt(sd.total||0)||0;
+      const ps=(((planWeek[i]||{}).subjects)||{})[sub.key]||{};
+      th+=parseFloat(ps.hours||0)||0;
+    });
+    return{...sub,hours:h,tests:t,targetHours:th};
+  });
+  const dayH=DAYS.map((_,i)=>ALL_SUBJECTS.reduce((s,sub)=>s+parseFloat((((weekLog[i]||{}).subjects||{})[sub.key]||{}).hours||0),0));
+  const qs=DAYS.map((_,i)=>(weekLog[i]||{}).quality||'');
+  const qc={great:qs.filter(q=>q==='great').length,avg:qs.filter(q=>q==='avg').length,weak:qs.filter(q=>q==='weak').length,none:qs.filter(q=>!q).length};
+
+  dc.innerHTML=`
+    <div class="card"><div class="sec-title" style="justify-content:space-between">📋 گزارش ${weekLabel(currentWeekA)} — ${currentStudent.name}
+      ${weekDatesCache['student_'+currentStudent.id+'_'+currentWeekA]?`<span class="week-date-badge">📆 ${weekDatesCache['student_'+currentStudent.id+'_'+currentWeekA]}</span>`:''}
+      <button onclick="printReport()" style="padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:.78rem;font-family:inherit;cursor:pointer">🖨️ چاپ</button>
+    </div>
+      <div style="overflow-x:auto"><table class="rtable">
+        <thead><tr><th>درس</th><th>ساعت واقعی</th><th>هدف</th><th>تست</th></tr></thead>
+        <tbody>${weekSubs.map(s=>{
+          const pct=s.targetHours>0?Math.min((s.hours/s.targetHours)*100,100):0;
+          const bc=s.hours>=s.targetHours&&s.targetHours>0?'compare-ok':'compare-low';
+          return `<tr>
+            <td><span class="dot" style="background:${s.color};display:inline-block;margin-left:6px;width:7px;height:7px;border-radius:50%"></span>${s.name}</td>
+            <td>${s.hours.toFixed(1)}</td><td>${s.targetHours>0?s.targetHours.toFixed(1):'—'}</td><td>${s.tests}</td>
+          </tr>${s.targetHours>0?`<tr><td colspan="4" style="padding:2px 12px 8px"><div class="compare-bar"><div class="compare-fill ${bc}" style="width:${pct}%"></div></div></td></tr>`:''}`;
+        }).join('')}</tbody>
+      </table></div>
+    </div>
+    <div class="charts-g">
+      <div class="chart-card"><div class="ct-title">📊 ساعت روزانه</div><canvas id="ch-bar-a"></canvas></div>
+      <div class="chart-card"><div class="ct-title">🥧 کیفیت روزها</div><canvas id="ch-pie-a"></canvas></div>
+    </div>`;
+  setTimeout(()=>{
+    chartsA['bar']=new Chart(document.getElementById('ch-bar-a').getContext('2d'),{type:'bar',data:{labels:DAYS,datasets:[{label:'ساعت',data:dayH,backgroundColor:dayH.map((_,i)=>`hsla(${245+i*14},75%,65%,.82)`),borderRadius:7}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8b82b0',font:{family:'Vazirmatn'}},grid:{color:'rgba(46,40,80,.5)'}},y:{ticks:{color:'#8b82b0',font:{family:'Vazirmatn'}},grid:{color:'rgba(46,40,80,.5)'}}}}});
+    chartsA['pie']=new Chart(document.getElementById('ch-pie-a').getContext('2d'),{type:'doughnut',data:{labels:['عالی','متوسط','ضعیف','ثبت نشده'],datasets:[{data:[qc.great,qc.avg,qc.weak,qc.none],backgroundColor:['#34d399','#fbbf24','#f87171','#4b5563'],borderWidth:0,hoverOffset:8}]},options:{responsive:true,plugins:{legend:{labels:{color:'#e8e2ff',font:{family:'Vazirmatn'},padding:12}}}}});
+  },100);
+}
+
+/* ── ویرایش برنامه مشاور ── */
+function renderAdminPlanEditor(dc){
+  dc.innerHTML=`
+    <div class="day-tabs">
+      ${DAYS.map((d,i)=>`<button class="dtab ${i===currentDayA?'on':''}" onclick="switchPlanDayA(${i})">${d}</button>`).join('')}
+    </div>
+    <div class="week-date-row">
+      <span class="week-date-label">📆 تاریخ ${weekLabel(currentWeekA)}:</span>
+      <input class="week-date-inp" type="text" id="admin-plan-week-date"
+        placeholder="مثلاً ۱ تا ۷ فروردین"
+        value="${weekDatesCache['student_'+currentStudent.id+'_'+currentWeekA]||''}"
+        onchange="saveAdminWeekDate(${currentWeekA},this.value)"/>
+    </div>
+    <div id="plan-day-content-a"></div>`;
+  renderPlanDayA(currentDayA);
+}
+
+function switchPlanDayA(day){
+  currentDayA=day;
+  document.querySelectorAll('.dtab').forEach((b,i)=>b.classList.toggle('on',i===day));
+  renderPlanDayA(day);
+}
+
+function renderPlanDayA(day){
+  const dc=document.getElementById('plan-day-content-a');if(!dc)return;
+  const planDay=(adminStudentPlan[currentWeekA]||{})[day]||{};
+  const subs=planDay.subjects||{};
+  // توصیه مشاور رو از روز اول هفته می‌خونیم
+  const firstDay=Object.values(adminStudentPlan[currentWeekA]||{})[0]||{};
+  const advisorNote=planDay.advisorNote||firstDay.advisorNote||'';
+  const nightRoutine=planDay.nightRoutine||'';
+
+  dc.innerHTML=`
+    <div class="card">
+      <div class="sec-title">💬 توصیه مشاور (برای همه هفته)</div>
+      <textarea class="fi" id="plan_advisor_note" rows="3" placeholder="توصیه‌ها و نکات کلی برای این دانش‌آموز..." style="resize:vertical">${advisorNote}</textarea>
+    </div>
+    <div class="card">
+      <div class="sec-title">📋 برنامه ${DAYS[day]} — ${weekLabel(currentWeekA)}</div>
+      <div class="sub-section">📗 دروس اختصاصی</div>
+      ${renderPlanSubInputs(subs, SPEC_SUBJECTS)}
+      <div class="sub-section" style="margin-top:18px">📘 دروس عمومی</div>
+      ${renderPlanSubInputs(subs, GEN_SUBJECTS)}
+      <div class="sub-section" style="margin-top:18px;border-right-color:var(--a3)">🌙 روتین شبانه</div>
+      <textarea class="fi" id="plan_night" rows="3" placeholder="مثلاً: مرور نکات روز، ۱۵ دقیقه مطالعه سبک..." style="resize:vertical">${nightRoutine}</textarea>
+    </div>
+    <button class="save-btn" onclick="savePlanDayA(${day})">💾 ذخیره برنامه ${DAYS[day]}</button>`;
+}
+
+function renderPlanSubInputs(subs, subList){
+  return subList.map(sub=>{
+    const s=subs[sub.key]||{};
+    return `<div class="sub-row">
+      <div class="sub-name"><span class="dot" style="background:${sub.color}"></span>${sub.name}</div>
+      <div class="fields-g-plan">
+        <div><div class="fl">مبحث</div><input class="fi" id="plan_${sub.key}_topic" value="${s.topic||''}" placeholder="مبحث تکلیف..."/></div>
+        <div><div class="fl">هدف ساعت</div><input class="fi" type="number" id="plan_${sub.key}_hours" min="0" step="0.25" value="${s.hours||''}" placeholder="0"/></div>
+        <div><div class="fl">هدف تست</div><input class="fi" type="number" id="plan_${sub.key}_tests" min="0" value="${s.tests||''}" placeholder="0"/></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function savePlanDayA(day){
+  const subjects={};
+  ALL_SUBJECTS.forEach(s=>{subjects[s.key]={
+    topic:document.getElementById('plan_'+s.key+'_topic')?.value||'',
+    hours:parseFloat(document.getElementById('plan_'+s.key+'_hours')?.value||0)||0,
+    tests:parseInt(document.getElementById('plan_'+s.key+'_tests')?.value||0)||0,
+  };});
+  const nightRoutine=document.getElementById('plan_night')?.value||'';
+  const advisorNote=document.getElementById('plan_advisor_note')?.value||'';
+  const dayPlan={subjects,nightRoutine,advisorNote};
+
+  showLo('ذخیره برنامه...');
+  const r=await api({action:'savePlan',studentId:currentStudent.id,weekIndex:currentWeekA,dayIndex:day,dayPlan});
+  hideLo();
+  if(r.ok){
+    if(!adminStudentPlan[currentWeekA]) adminStudentPlan[currentWeekA]={};
+    adminStudentPlan[currentWeekA][day]=dayPlan;
+    toast('برنامه '+DAYS[day]+' ذخیره شد ✅');
+  } else toast('خطا: '+r.error);
+}
+
+/* ── گزارش کلی ── */
+async function renderGlobalReport(){
+  const ct=document.getElementById('ct-admin');
+  ct.innerHTML=`<div class="page"><div class="ph"><div><h1>گزارش کلی</h1><p>مقایسه همه دانش‌آموزان</p></div>
+    <div class="week-nav">
+      <button class="wbtn" onclick="changeGlobalWeek(-1)">‹</button>
+      <span class="week-cur" id="global-week-label">${weekLabel(0)}</span>
+      <button class="wbtn" onclick="changeGlobalWeek(1)">›</button>
+    </div></div>
+    <div id="gr-content"><div style="text-align:center;padding:40px"><span class="spinner"></span></div></div></div>`;
+  await loadGlobalReport(0);
+}
+
+let globalWeek=0;
+async function changeGlobalWeek(dir){
+  globalWeek=Math.max(0,globalWeek+dir);
+  document.getElementById('global-week-label').textContent=weekLabel(globalWeek);
+  await loadGlobalReport(globalWeek);
+}
+
+async function loadGlobalReport(week){
+  showLo('بارگذاری رتبه‌بندی...');
+  const [sr,rr]=await Promise.all([api({action:'getStudents'}),api({action:'getRanking',weekIndex:week})]);
+  allStudents=sr.data||[];
+  const ranking=rr.data||[];
+  hideLo();
+
+  const grContent=document.getElementById('gr-content');
+  if(!grContent)return;
+  if(!ranking.length){grContent.innerHTML=`<div class="empty"><div class="ei">📊</div><p>دانش‌آموزی ثبت نشده.</p></div>`;return;}
+
+  grContent.innerHTML=`
+    <div class="card">
+      <div class="sec-title">🏆 رتبه‌بندی ${weekLabel(week)}</div>
+      <div class="rank-table">
+        ${ranking.map(r=>`
+          <div class="rank-row">
+            <div class="rank-num ${medalClass(r.rank)}">${r.rank<=3?medalEmoji(r.rank):r.rank}</div>
+            <div class="rank-name">${r.name}<span style="font-size:.75rem;color:var(--muted);margin-right:8px">${r.grade}</span></div>
+            <div class="rank-hours">${r.hours} ساعت</div>
+            <button class="btn-xs btn-view" onclick="quickOpen('${r.id}')" style="margin-right:auto">جزئیات</button>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="chart-card"><div class="ct-title">مقایسه ساعت مطالعه</div><canvas id="ch-global"></canvas></div>`;
+
+  setTimeout(()=>{
+    chartsA['g']=new Chart(document.getElementById('ch-global').getContext('2d'),{type:'bar',
+      data:{labels:ranking.map(r=>r.name),datasets:[{label:'ساعت',data:ranking.map(r=>r.hours),backgroundColor:ranking.map((_,i)=>`hsla(${245+i*20},75%,65%,.85)`),borderRadius:8}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8b82b0',font:{family:'Vazirmatn'}},grid:{color:'rgba(46,40,80,.5)'}},y:{ticks:{color:'#8b82b0',font:{family:'Vazirmatn'}},grid:{color:'rgba(46,40,80,.5)'}}}}});
+  },100);
+}
+
+async function quickOpen(id){
+  currentStudent=allStudents.find(s=>s.id===id);
+  currentDayA=0;currentWeekA=0;
+  document.getElementById('nav-s').classList.add('on');
+  document.getElementById('nav-r').classList.remove('on');
+  renderAdminDetail({mode:'report',id});
+}
+
+// بارگذاری رتبه‌بندی در بکگراند بعد از لاگین
+/* ══════════════════════════════
+   داشبورد مشاور
+══════════════════════════════ */
+let dashWeek=0;
+async function renderDashboard(){
+  const ct=document.getElementById('ct-admin');
+  ct.innerHTML=`<div class="page">
+    <div class="ph">
+      <div><h1>داشبورد</h1><p>وضعیت لحظه‌ای همه دانش‌آموزان</p></div>
+      <div class="week-nav">
+        <button class="wbtn" onclick="changeDashWeek(-1)">‹</button>
+        <span class="week-cur" id="dash-week-lbl">${weekLabel(dashWeek)}</span>
+        <button class="wbtn" onclick="changeDashWeek(1)">›</button>
+      </div>
+    </div>
+    <div id="dash-content"><div style="text-align:center;padding:60px"><span class="spinner"></span></div></div>
+  </div>`;
+  await loadDashboard();
+}
+
+async function changeDashWeek(dir){
+  dashWeek=Math.max(0,dashWeek+dir);
+  const lbl=document.getElementById('dash-week-lbl');
+  if(lbl) lbl.textContent=weekLabel(dashWeek);
+  await loadDashboard();
+}
+
+async function loadDashboard(){
+  showLo('بارگذاری داشبورد...');
+  const r=await api({action:'getDashboard',weekIndex:dashWeek});
+  hideLo();
+  const dc=document.getElementById('dash-content');
+  if(!dc)return;
+  if(!r.ok||!r.data.length){dc.innerHTML=`<div class="empty"><div class="ei">👥</div><p>دانش‌آموزی ثبت نشده</p></div>`;return;}
+
+  const today=r.today||0;
+  const danger=r.data.filter(s=>s.absentDays>=3).length;
+  const warn=r.data.filter(s=>s.absentDays===2).length;
+  const todayOk=r.data.filter(s=>s.todayLogged).length;
+
+  dc.innerHTML=`
+    <div class="sumrow" style="margin-bottom:18px">
+      <div class="sumbox"><div class="sumval">${r.data.length}</div><div class="sumlbl">کل دانش‌آموزان</div></div>
+      <div class="sumbox"><div class="sumval" style="-webkit-text-fill-color:var(--ok)">${todayOk}</div><div class="sumlbl">امروز ثبت کردن</div></div>
+      <div class="sumbox"><div class="sumval" style="-webkit-text-fill-color:var(--warn)">${warn}</div><div class="sumlbl">هشدار زرد</div></div>
+      <div class="sumbox"><div class="sumval" style="-webkit-text-fill-color:var(--err)">${danger}</div><div class="sumlbl">هشدار قرمز</div></div>
+    </div>
+    <div class="dash-grid">
+      ${r.data.map(s=>{
+        const cls=s.absentDays>=3?'danger':s.absentDays===2?'warn':s.todayLogged?'ok':'idle';
+        const absentBadge=s.absentDays>=3
+          ?`<div class="absent-badge absent-2">🔴 ${s.absentDays} روز غیبت متوالی</div>`
+          :s.absentDays===2
+          ?`<div class="absent-badge absent-1">🟡 ${s.absentDays} روز غیبت متوالی</div>`
+          :s.todayLogged?`<div class="today-ok">✅ امروز ثبت کرده</div>`:'';
+        return `<div class="dash-card ${cls}">
+          <div class="dash-name">👤 ${s.name}</div>
+          <div class="dash-grade">${s.grade}</div>
+          <div class="dash-stats">
+            <div class="dash-stat">⏱ <span>${s.totalHours}h</span></div>
+            <div class="dash-stat">📅 <span>${s.daysLogged}</span> روز</div>
+          </div>
+          ${absentBadge}
+          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+            <button class="btn-xs btn-view" onclick="quickOpenDash('${s.id}')">گزارش</button>
+            <button class="btn-xs" style="background:rgba(251,191,36,.2);color:var(--warn);border:1px solid rgba(251,191,36,.3);font-size:.75rem;font-weight:700;border-radius:8px;padding:6px 12px" onclick="openMsgAdmin('${s.id}','${s.name}')">💬 پیام</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+async function quickOpenDash(id){
+  allStudents = allStudents.length ? allStudents : (await api({action:'getStudents'})).data||[];
+  currentStudent=allStudents.find(s=>s.id===id);
+  if(!currentStudent) return;
+  currentDayA=0;currentWeekA=0;
+  renderAdminDetail({mode:'report',id});
+}
+
+/* ══════════════════════════════
+   پیام خصوصی
+══════════════════════════════ */
+async function openMsgAdmin(sid,sname){
+  const ct=document.getElementById('ct-admin');
+  showLo('بارگذاری پیام‌ها...');
+  const r=await api({action:'getMessages',studentId:sid});
+  hideLo();
+  const msgs=r.data||[];
+  ct.innerHTML=`<div class="page">
+    <button class="back-btn" onclick="showAdminPage('dashboard')">← بازگشت به داشبورد</button>
+    <div class="ph"><h1>💬 پیام به ${sname}</h1></div>
+    <div class="card">
+      <div class="sec-title">پیام جدید</div>
+      <textarea class="fi" id="msg-text" rows="4" placeholder="پیام خود را بنویسید..." style="resize:vertical;margin-bottom:10px"></textarea>
+      <button class="save-btn" style="max-width:200px" onclick="sendMsgAdmin('${sid}','${sname}')">📤 ارسال پیام</button>
+    </div>
+    <div class="card">
+      <div class="sec-title">📬 پیام‌های قبلی (${msgs.length})</div>
+      ${!msgs.length?'<div style="text-align:center;padding:20px;color:var(--muted)">پیامی ارسال نشده</div>':''}
+      <div class="msg-list">
+        ${msgs.map(m=>`<div class="msg-item ${m.read==='false'?'unread':''}">
+          <div class="msg-text">${m.message}</div>
+          <div class="msg-date">${new Date(m.createdAt).toLocaleDateString('fa-IR')} ${m.read==='false'?'<span style="color:var(--warn);font-size:.72rem">⏳ خوانده نشده</span>':'<span style="color:var(--ok);font-size:.72rem">✅ خوانده شده</span>'}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+async function sendMsgAdmin(sid,sname){
+  const msg=document.getElementById('msg-text')?.value.trim();
+  if(!msg){toast('پیام خالی است');return;}
+  showLo('ارسال...');
+  const r=await api({action:'sendMessage',studentId:sid,message:msg});
+  hideLo();
+  if(r.ok){toast('پیام ارسال شد ✅');openMsgAdmin(sid,sname);}
+  else toast('خطا: '+r.error);
+}
+
+/* ══════════════════════════════
+   پیام در پنل دانش‌آموز
+══════════════════════════════ */
+async function renderStudentMessages(){
+  const ct=document.getElementById('student-main-content');
+  if(!ct)return;
+  showLo('بارگذاری پیام‌ها...');
+  const r=await api({action:'getMessages',studentId:me.id});
+  hideLo();
+  const msgs=r.data||[];
+  const unread=msgs.filter(m=>m.read==='false');
+
+  ct.innerHTML=`<div class="card">
+    <div class="sec-title">💬 پیام‌های مشاور (${msgs.length})</div>
+    ${!msgs.length?'<div style="text-align:center;padding:30px;color:var(--muted)">پیامی دریافت نشده</div>':''}
+    <div class="msg-list">
+      ${msgs.map(m=>`<div class="msg-item ${m.read==='false'?'unread':''}" onclick="markMsgRead('${m.id}',this)">
+        ${m.read==='false'?'<span class="msg-unread-dot"></span>':''}
+        <div class="msg-text">${m.message}</div>
+        <div class="msg-date">${new Date(m.createdAt).toLocaleDateString('fa-IR')}
+          ${m.read==='false'?'<span style="color:var(--warn);font-size:.72rem"> — کلیک کنید تا خوانده شود</span>':''}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+
+  // mark all unread
+  for(const m of unread){
+    await api({action:'markRead',id:m.id});
+  }
+}
+
+async function markMsgRead(id,el){
+  el.classList.remove('unread');
+  await api({action:'markRead',id});
+}
+
+/* ══════════════════════════════
+   کتابخانه محتوا — ادمین
+══════════════════════════════ */
+const CONTENT_TYPES={voice:'🎙️ ویس',video:'🎬 ویدیو',pdf:'📄 PDF',text:'📝 متن',link:'🔗 لینک'};
+const CONTENT_TYPE_CLS={voice:'type-voice',video:'type-video',pdf:'type-pdf',text:'type-text',link:'type-link'};
+
+async function renderContentAdmin(){
+  const ct=document.getElementById('ct-admin');
+  ct.innerHTML=`<div class="page">
+    <div class="ph"><div><h1>📚 کتابخانه محتوا</h1><p>مدیریت محتوای آموزشی</p></div>
+      <button class="btn-add" onclick="toggleContentForm()">+ افزودن محتوا</button></div>
+    <div class="card add-form" id="content-form">
+      <div class="sec-title">➕ محتوای جدید</div>
+      <div class="frow">
+        <div class="fg-a" style="flex:2"><label>عنوان *</label><input class="fi" id="cnt-title" placeholder="عنوان محتوا..."/></div>
+        <div class="fg-a"><label>نوع</label>
+          <select class="fi" id="cnt-type">
+            ${Object.entries(CONTENT_TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg-a" style="flex:2"><label>لینک / URL *</label><input class="fi" id="cnt-url" placeholder="https://..."/></div>
+        <div class="fg-a">
+          <label>مخاطب</label>
+          <select class="fi" id="cnt-target">
+            <option value="all">همه دانش‌آموزان</option>
+            ${(allStudents||[]).map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="fg-a" style="margin-bottom:12px"><label>توضیحات</label><textarea class="fi" id="cnt-desc" rows="2" placeholder="توضیح کوتاه..." style="resize:vertical"></textarea></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <input type="checkbox" id="cnt-public" style="width:16px;height:16px"/>
+        <label for="cnt-public" style="font-size:.85rem;cursor:pointer">🌐 عمومی (برای کاربران آزاد هم نمایش داده شود)</label>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" style="width:auto;padding:9px 26px" onclick="addContentAdmin()">ثبت محتوا</button>
+        <button class="btn-sec" onclick="toggleContentForm()">انصراف</button>
+      </div>
+    </div>
+    <div id="content-list"><div style="text-align:center;padding:40px"><span class="spinner"></span></div></div>
+  </div>`;
+  await loadContentAdmin();
+}
+
+function toggleContentForm(){
+  document.getElementById('content-form').classList.toggle('open');
+  // بارگذاری دانش‌آموزان برای dropdown
+  if(!allStudents.length){
+    api({action:'getStudents'}).then(r=>{
+      allStudents=r.data||[];
+      const sel=document.getElementById('cnt-target');
+      if(sel){
+        allStudents.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.name;sel.appendChild(o);});
+      }
+    });
+  }
+}
+
+async function addContentAdmin(){
+  const title=document.getElementById('cnt-title')?.value.trim();
+  const url=document.getElementById('cnt-url')?.value.trim();
+  const type=document.getElementById('cnt-type')?.value;
+  const targetStudentId=document.getElementById('cnt-target')?.value;
+  const description=document.getElementById('cnt-desc')?.value.trim();
+  const isPublic=document.getElementById('cnt-public')?.checked;
+  if(!title||!url){toast('عنوان و لینک الزامی است');return;}
+  showLo('ثبت...');
+  const r=await api({action:'addContent',title,url,type,targetStudentId,description,isPublic});
+  hideLo();
+  if(r.ok){toast('محتوا ثبت شد ✅');renderContentAdmin();}
+  else toast('خطا: '+r.error);
+}
+
+async function loadContentAdmin(){
+  const r=await api({action:'getContent',studentId:'all'});
+  const items=r.data||[];
+  const cl=document.getElementById('content-list');
+  if(!cl)return;
+  if(!items.length){cl.innerHTML=`<div class="empty"><div class="ei">📚</div><p>محتوایی اضافه نشده</p></div>`;return;}
+  cl.innerHTML=`<div class="content-grid">${items.map(item=>`
+    <div class="content-card">
+      <div class="content-type-badge ${CONTENT_TYPE_CLS[item.type]||'type-link'}">${CONTENT_TYPES[item.type]||'🔗'}</div>
+      ${item.isPublic==='true'?'<span class="public-badge">🌐 عمومی</span>':''}
+      <div class="content-title">${item.title}</div>
+      ${item.description?`<div class="content-desc">${item.description}</div>`:''}
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <a class="content-link" href="${item.url}" target="_blank">باز کردن ↗</a>
+        <button class="btn-xs btn-del" onclick="deleteContentAdmin('${item.id}')">حذف</button>
+      </div>
+      <div style="font-size:.7rem;color:var(--muted);margin-top:8px">
+        ${item.targetStudentId==='all'?'همه دانش‌آموزان':allStudents.find(s=>s.id===item.targetStudentId)?.name||'یک نفر'}
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+async function deleteContentAdmin(id){
+  if(!confirm('حذف شود؟'))return;
+  showLo('حذف...');await api({action:'deleteContent',id});hideLo();
+  toast('حذف شد');renderContentAdmin();
+}
+
+/* ══════════════════════════════
+   کتابخانه محتوا — دانش‌آموز
+══════════════════════════════ */
+async function renderStudentContent(){
+  const ct=document.getElementById('student-main-content');
+  if(!ct)return;
+  showLo('بارگذاری محتوا...');
+  const r=await api({action:'getContent',studentId:me.id});
+  hideLo();
+  const items=r.data||[];
+  ct.innerHTML=`<div class="card">
+    <div class="sec-title">📚 محتوای مشاور</div>
+    ${!items.length?'<div style="text-align:center;padding:30px;color:var(--muted)">محتوایی ارسال نشده</div>':''}
+    <div class="content-grid">
+      ${items.map(item=>`<div class="content-card">
+        <div class="content-type-badge ${CONTENT_TYPE_CLS[item.type]||'type-link'}">${CONTENT_TYPES[item.type]||'🔗'}</div>
+        <div class="content-title">${item.title}</div>
+        ${item.description?`<div class="content-desc">${item.description}</div>`:''}
+        <a class="content-link" href="${item.url}" target="_blank">باز کردن ↗</a>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════
+   پنل عمومی (کاربر آزاد)
+══════════════════════════════ */
+let publicCharts={};
+async function renderPublicDash(){
+  const ct=document.getElementById('ct-public');
+  ct.innerHTML=`<div class="page">
+    <div class="welcome">
+      <div class="wav">${publicUser.fullName[0]}</div>
+      <div>
+        <div class="wname">${publicUser.fullName}</div>
+        <div class="wgrade">${publicUser.grade} — ${publicUser.city}</div>
+        <div class="wmotivation">🌟 به جمع مطالعه‌کنندگان خوش آمدی!</div>
+      </div>
+    </div>
+    <div class="top-tabs">
+      <button class="top-tab on" onclick="switchPublicTab('content',this)">📚 محتوای آموزشی</button>
+      <button class="top-tab" onclick="switchPublicTab('stats',this)">📊 آمار انگیزشی</button>
+    </div>
+    <div id="public-tab-content"></div>
+  </div>`;
+  loadPublicContent();
+}
+
+async function switchPublicTab(tab,el){
+  document.querySelectorAll('#ct-public .top-tab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  if(tab==='content') loadPublicContent();
+  else loadPublicStats();
+}
+
+async function loadPublicContent(){
+  const tc=document.getElementById('public-tab-content');
+  if(!tc)return;
+  tc.innerHTML=`<div style="text-align:center;padding:40px"><span class="spinner"></span></div>`;
+  const r=await api({action:'getContent',isPublic:true});
+  const items=r.data||[];
+  if(!items.length){tc.innerHTML=`<div class="empty"><div class="ei">📚</div><p>محتوای عمومی هنوز اضافه نشده</p></div>`;return;}
+  tc.innerHTML=`<div class="content-grid">
+    ${items.map(item=>`<div class="content-card">
+      <div class="content-type-badge ${CONTENT_TYPE_CLS[item.type]||'type-link'}">${CONTENT_TYPES[item.type]||'🔗'}</div>
+      <div class="content-title">${item.title}</div>
+      ${item.description?`<div class="content-desc">${item.description}</div>`:''}
+      <a class="content-link" href="${item.url}" target="_blank">باز کردن ↗</a>
+    </div>`).join('')}
+  </div>`;
+}
+
+async function loadPublicStats(){
+  const tc=document.getElementById('public-tab-content');
+  if(!tc)return;
+  tc.innerHTML=`<div style="text-align:center;padding:40px"><span class="spinner"></span></div>`;
+  const r=await api({action:'getRanking',weekIndex:0});
+  const ranking=r.data||[];
+  const totalH=ranking.reduce((s,r)=>s+r.hours,0);
+  const avgH=ranking.length?Math.round(totalH/ranking.length*10)/10:0;
+  tc.innerHTML=`
+    <div class="public-stats">
+      <div class="public-stat"><div class="val">${ranking.length}</div><div class="lbl">دانش‌آموز فعال</div></div>
+      <div class="public-stat"><div class="val">${totalH.toFixed(0)}</div><div class="lbl">کل ساعت این هفته</div></div>
+      <div class="public-stat"><div class="val">${avgH}</div><div class="lbl">میانگین ساعت</div></div>
+    </div>
+    <div class="chart-card">
+      <div class="ct-title">🏆 رتبه‌بندی این هفته</div>
+      <canvas id="pub-chart"></canvas>
+    </div>
+    <div class="card">
+      <div class="sec-title">💡 می‌دانستی؟</div>
+      <div style="font-size:.88rem;line-height:1.9;color:var(--text)">
+        🎯 دانش‌آموزانی که روزانه حداقل <strong>۶ ساعت</strong> مطالعه می‌کنند، ۳ برابر بیشتر احتمال قبولی در رشته دلخواه دارند.<br/>
+        ⚡ <strong>ثبات</strong> مهم‌تر از شدت است — هر روز کمی بهتر از دیروز کافی است.<br/>
+        🌟 در کنکور، <strong>تست‌زنی هدفمند</strong> بیشتر از مطالعه صرف اثر دارد.
+      </div>
+    </div>`;
+  setTimeout(()=>{
+    if(!ranking.length)return;
+    publicCharts['bar']=new Chart(document.getElementById('pub-chart').getContext('2d'),{
+      type:'bar',
+      data:{labels:ranking.slice(0,10).map((_,i)=>`رتبه ${i+1}`),datasets:[{label:'ساعت',data:ranking.slice(0,10).map(r=>r.hours),backgroundColor:ranking.slice(0,10).map((_,i)=>`hsla(${245+i*15},75%,65%,.85)`),borderRadius:8}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8b82b0',font:{family:'Vazirmatn'}},grid:{color:'rgba(46,40,80,.5)'}},y:{ticks:{color:'#8b82b0',font:{family:'Vazirmatn'}},grid:{color:'rgba(46,40,80,.5)'}}}}
+    });
+  },100);
+}
+
+/* ══════════════════════════════
+   تاریخ هفته‌ها (مشترک)
+══════════════════════════════ */
+let weekDatesCache={};
+
+async function loadWeekDates(context){
+  const r=await api({action:'getWeekDates',context});
+  if(r.ok) Object.assign(weekDatesCache,Object.fromEntries(Object.entries(r.data).map(([k,v])=>[context+'_'+k,v])));
+  return weekDatesCache;
+}
+
+async function saveStudentWeekDate(weekIdx,val){
+  const context='student_'+me.id;
+  weekDatesCache[context+'_'+weekIdx]=val;
+  await api({action:'saveWeekDate',context,weekIndex:weekIdx,dateLabel:val});
+  toast('تاریخ ذخیره شد ✅');
+}
+
+async function saveAdminWeekDate(weekIdx,val){
+  const context='student_'+currentStudent.id;
+  weekDatesCache[context+'_'+weekIdx]=val;
+  await api({action:'saveWeekDate',context,weekIndex:weekIdx,dateLabel:val});
+  toast('تاریخ ذخیره شد ✅');
+}
+
+function getWeekDateLabel(context,weekIdx){
+  return weekDatesCache[context+'_'+weekIdx]||'';
+}
+
+/* ══════════════════════════════
+   چاپ گزارش
+══════════════════════════════ */
+function printReport(){
+  window.print();
+}
+
+function loadRankingInBackground(){
+  api({action:'getRanking',weekIndex:currentWeekS}).then(r=>{
+    if(r.ok&&r.data&&r.data.length){
+      lastRanking=r.data;
+      const welcome=document.querySelector('.welcome');
+      const existing=document.querySelector('.rank-box');
+      if(welcome&&!existing&&me){
+        const me_rank=lastRanking.find(x=>x.id===me.id);
+        if(me_rank){
+          const rankDiv=document.createElement('div');
+          rankDiv.className='rank-box';
+          rankDiv.innerHTML=`<div class="rank-medal">${medalEmoji(me_rank.rank)}</div>
+            <div class="rank-info">
+              <div class="rank-pos">رتبه ${me_rank.rank} از ${lastRanking.length}</div>
+              <div class="rank-desc">با ${me_rank.hours} ساعت مطالعه این هفته</div>
+            </div>`;
+          welcome.insertAdjacentElement('afterend',rankDiv);
+        }
+      }
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   پنل پشتیبان — ورود
+══════════════════════════════════════════════════ */
+let supportUser=null, currentSupportStudent=null, currentSupportTab='profile';
+let supportStudents=[], supportStudentLog={}, supportStudentPlan={};
+let currentSupportWeek=0;
+
+async function doSupportLogin(){
+  const code=document.getElementById('support-code-inp').value.trim().toUpperCase();
+  if(code.length<3){document.getElementById('lerr-support').textContent='کد را وارد کنید';return;}
+  const btn=document.getElementById('login-btn-support');
+  btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  const r=await api({action:'supportLogin',code});
+  if(r.ok){
+    supportUser=r.support;
+    document.getElementById('login').classList.remove('on');
+    document.getElementById('app').style.display='flex';
+    document.getElementById('support-layout').style.display='block';
+    document.getElementById('tb-brand').textContent='🛡️ پنل پشتیبان';
+    document.getElementById('tb-user').textContent=supportUser.name;
+    renderSupportPanel();
+  } else {
+    document.getElementById('lerr-support').textContent=r.error||'کد اشتباه است';
+  }
+  btn.innerHTML='ورود';btn.disabled=false;
+}
+document.getElementById('support-code-inp').addEventListener('keydown',e=>{if(e.key==='Enter')doSupportLogin();});
+
+/* ── پنل اصلی پشتیبان ── */
+async function renderSupportPanel(){
+  const ct=document.getElementById('ct-support');
+  ct.innerHTML=`<div class="sup-page">
+    <div class="ph"><div><h1>👋 ${supportUser.name}</h1><p>دانش‌آموزهای متصل به شما</p></div></div>
+    <div id="sup-students-wrap"><div style="text-align:center;padding:40px"><span class="spinner"></span></div></div>
+  </div>`;
+  showLo('بارگذاری...');
+  const r=await api({action:'getSupportStudents',supportId:supportUser.id});
+  supportStudents=r.data||[];
+  hideLo();
+  renderSupportStudentList();
+}
+
+function renderSupportStudentList(){
+  const wrap=document.getElementById('sup-students-wrap');
+  if(!wrap)return;
+  if(!supportStudents.length){
+    wrap.innerHTML=`<div class="empty"><div class="ei">🎓</div><p>هنوز دانش‌آموزی به شما اختصاص داده نشده</p></div>`;
+    return;
+  }
+  wrap.innerHTML=`<div class="card">
+    <div class="sec-title">👥 دانش‌آموزهای متصل (${supportStudents.length})</div>
+    ${supportStudents.map(s=>`
+      <div class="sup-student-card" onclick="openSupportStudent('${s.id}')">
+        <div class="sup-student-name">👤 ${s.name} ${s.lastName||''}</div>
+        <div class="sup-student-meta">
+          <span>📚 ${s.grade||'—'}</span>
+          <span>🎯 ${s.major||'—'}</span>
+          <span>🆔 ${s.studentNumber||'—'}</span>
+          <span>${s.counselingType==='حضوری'?'🏫 حضوری':'💻 آنلاین'}</span>
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+
+/* ── پروفایل دانش‌آموز در پنل پشتیبان ── */
+async function openSupportStudent(id){
+  currentSupportStudent=supportStudents.find(s=>s.id===id);
+  currentSupportTab='profile';
+  currentSupportWeek=0;
+  await renderSupportStudentDetail();
+}
+
+async function renderSupportStudentDetail(){
+  const s=currentSupportStudent;
+  const ct=document.getElementById('ct-support');
+
+  ct.innerHTML=`<div class="sup-page">
+    <button class="back-btn" onclick="renderSupportPanel()">← بازگشت</button>
+    <div class="sinfo">
+      <div class="av">${(s.name||'?')[0]}</div>
+      <div>
+        <div class="sinfo-n">${s.name||''} ${s.lastName||''}</div>
+        <div class="sinfo-g">${s.grade||''} — ${s.major||''}</div>
+        <div class="code-badge">🆔 ${s.studentNumber||'—'} &nbsp;|&nbsp; ${s.counselingType==='حضوری'?'🏫 حضوری':'💻 آنلاین'}</div>
+      </div>
+    </div>
+
+    <div class="sup-tabs">
+      <button class="sup-tab ${currentSupportTab==='profile'?'on':''}" onclick="switchSupportTab('profile')">👤 مشخصات</button>
+      <button class="sup-tab ${currentSupportTab==='reports'?'on':''}" onclick="switchSupportTab('reports')">📊 گزارش‌های مطالعه</button>
+      <button class="sup-tab ${currentSupportTab==='plan'?'on':''}" onclick="switchSupportTab('plan')">📋 برنامه مشاور</button>
+      <button class="sup-tab ${currentSupportTab==='follow'?'on':''}" onclick="switchSupportTab('follow')">📞 پیگیری وضعیت</button>
+    </div>
+
+    <div id="sup-detail-content"></div>
+  </div>`;
+
+  await loadSupportStudentData();
+  renderSupportDetailTab();
+}
+
+async function loadSupportStudentData(){
+  showLo('بارگذاری اطلاعات...');
+  const sid=currentSupportStudent.id;
+  const [lr,pr]=await Promise.all([
+    api({action:'getLog',studentId:sid}),
+    api({action:'getPlan',studentId:sid}),
+  ]);
+  if(lr.ok) supportStudentLog=lr.data||{};
+  if(pr.ok) supportStudentPlan=pr.data||{};
+  await loadWeekDates('student_'+sid);
+  hideLo();
+}
+
+function switchSupportTab(tab){
+  currentSupportTab=tab;
+  document.querySelectorAll('.sup-tab').forEach(b=>b.classList.remove('on'));
+  event.target.classList.add('on');
+  renderSupportDetailTab();
+}
+
+function renderSupportDetailTab(){
+  const dc=document.getElementById('sup-detail-content');
+  if(!dc)return;
+  if(currentSupportTab==='profile') renderSupportProfile(dc);
+  else if(currentSupportTab==='reports') renderSupportReports(dc);
+  else if(currentSupportTab==='plan') renderSupportPlan(dc);
+  else if(currentSupportTab==='follow') renderSupportFollow(dc);
+}
+
+/* ── مشخصات دانش‌آموز ── */
+function renderSupportProfile(dc){
+  const s=currentSupportStudent;
+  dc.innerHTML=`<div class="card">
+    <div class="sec-title">👤 مشخصات دانش‌آموز <span class="readonly-badge">فقط نمایش</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div><div class="fl">نام</div><div style="font-weight:700">${s.name||'—'}</div></div>
+      <div><div class="fl">نام خانوادگی</div><div style="font-weight:700">${s.lastName||'—'}</div></div>
+      <div><div class="fl">پایه</div><div style="font-weight:700">${s.grade||'—'}</div></div>
+      <div><div class="fl">رشته</div><div style="font-weight:700">${s.major||'—'}</div></div>
+      <div><div class="fl">شماره دانش‌آموز</div><div style="font-weight:700">${s.studentNumber||'—'}</div></div>
+      <div><div class="fl">نوع مشاوره</div><div style="font-weight:700">${s.counselingType==='حضوری'?'🏫 حضوری':'💻 آنلاین'}</div></div>
+    </div>
+  </div>`;
+}
+
+/* ── گزارش مطالعه (فقط نمایش) ── */
+function renderSupportReports(dc){
+  const s=currentSupportStudent;
+  dc.innerHTML=`
+    <div class="week-bar">
+      <span class="week-label">📅</span>
+      <div class="week-nav">
+        <button class="wbtn" onclick="changeSupportWeek(-1)" ${currentSupportWeek===0?'disabled':''}>‹</button>
+        <span class="week-cur">${weekLabel(currentSupportWeek)}</span>
+        <button class="wbtn" onclick="changeSupportWeek(1)">›</button>
+      </div>
+    </div>
+    <div class="week-date-row">
+      <span class="week-date-label">📆 تاریخ ${weekLabel(currentSupportWeek)}:</span>
+      <span class="week-date-badge">${getWeekDateLabel('student_'+s.id,currentSupportWeek)||'ثبت نشده'}</span>
+    </div>
+    <div id="sup-report-content"></div>`;
+  renderSupportWeekReport();
+}
+
+function changeSupportWeek(dir){
+  const newW=currentSupportWeek+dir;
+  if(newW<0)return;
+  currentSupportWeek=newW;
+  document.querySelector('.week-cur').textContent=weekLabel(currentSupportWeek);
+  document.querySelector('.wbtn').disabled=currentSupportWeek===0;
+  renderSupportWeekReport();
+}
+
+function renderSupportWeekReport(){
+  const dc=document.getElementById('sup-report-content');
+  if(!dc)return;
+  const weekLog=supportStudentLog[currentSupportWeek]||{};
+  const weekSubs=ALL_SUBJECTS.map(sub=>{
+    let h=0,t=0;
+    DAYS.forEach((_,i)=>{
+      const sd=(((weekLog[i]||{}).subjects)||{})[sub.key]||{};
+      h+=parseFloat(sd.hours||0)||0;t+=parseInt(sd.total||0)||0;
+    });
+    return{...sub,hours:h,tests:t};
+  });
+  const totalH=weekSubs.reduce((s,r)=>s+r.hours,0);
+  const totalT=weekSubs.reduce((s,r)=>s+r.tests,0);
+
+  dc.innerHTML=`
+    <div class="sumrow">
+      <div class="sumbox"><div class="sumval">${totalH.toFixed(1)}</div><div class="sumlbl">کل ساعت هفته</div></div>
+      <div class="sumbox"><div class="sumval">${totalT}</div><div class="sumlbl">کل تست هفته</div></div>
+    </div>
+
+    <!-- تب روزهای هفته -->
+    <div class="day-tabs" style="margin-bottom:16px">
+      ${DAYS.map((d,i)=>`<button class="dtab" onclick="showSupportDayReport(${i},this)">${d}</button>`).join('')}
+      <button class="dtab gt" onclick="showSupportWeeklySummary(this)">📊 خلاصه هفته</button>
+    </div>
+    <div id="sup-day-report"></div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="sec-title">📋 جدول هفتگی <span class="readonly-badge">فقط نمایش</span></div>
+      <div style="overflow-x:auto"><table class="rtable">
+        <thead><tr><th>درس</th><th>ساعت</th><th>تست</th></tr></thead>
+        <tbody>${weekSubs.map(s=>`<tr>
+          <td><span class="dot" style="background:${s.color};display:inline-block;margin-left:6px;width:7px;height:7px;border-radius:50%"></span>${s.name}</td>
+          <td>${s.hours.toFixed(1)}</td><td>${s.tests}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function showSupportDayReport(day,el){
+  document.querySelectorAll('#sup-report-content .dtab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  const dc=document.getElementById('sup-day-report');
+  if(!dc)return;
+  const weekLog=supportStudentLog[currentSupportWeek]||{};
+  const data=weekLog[day]||{subjects:{},goals:['','',''],quality:'',note:''};
+
+  const qLabel={great:'😊 عالی',avg:'😐 متوسط',weak:'😔 ضعیف'}[data.quality]||'ثبت نشده';
+  dc.innerHTML=`<div class="card">
+    <div class="sec-title">📖 ${DAYS[day]} — ${weekLabel(currentSupportWeek)} <span class="readonly-badge">فقط نمایش</span></div>
+    ${ALL_SUBJECTS.map(sub=>{
+      const sd=(data.subjects||{})[sub.key]||{};
+      if(!sd.hours&&!sd.topic&&!sd.total)return '';
+      return `<div class="sub-row">
+        <div class="sub-name"><span class="dot" style="background:${sub.color}"></span>${sub.name}</div>
+        <div style="display:flex;gap:14px;font-size:.85rem;flex-wrap:wrap">
+          ${sd.topic?`<span>📖 ${sd.topic}</span>`:''}
+          ${sd.hours?`<span>⏱ ${sd.hours}h</span>`:''}
+          ${sd.total?`<span>✏️ ${sd.total} تست</span>`:''}
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+      <span style="font-size:.8rem;color:var(--muted)">کیفیت: </span><strong>${qLabel}</strong>
+      ${data.note?`<div style="margin-top:8px;font-size:.85rem;color:var(--text);line-height:1.7">${data.note}</div>`:''}
+    </div>
+    ${(data.goals||[]).some(g=>g)?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:5px">اهداف روز:</div>
+      ${(data.goals||[]).filter(g=>g).map((g,i)=>`<div class="goal-item"><div class="gn">${i+1}</div><div style="font-size:.85rem">${g}</div></div>`).join('')}
+    </div>`:''}
+  </div>`;
+}
+
+function showSupportWeeklySummary(el){
+  document.querySelectorAll('#sup-report-content .dtab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  const dc=document.getElementById('sup-day-report');
+  if(!dc)return;
+  const weekLog=supportStudentLog[currentSupportWeek]||{};
+  const dayH=DAYS.map((_,i)=>ALL_SUBJECTS.reduce((s,sub)=>s+parseFloat((((weekLog[i]||{}).subjects||{})[sub.key]||{}).hours||0),0));
+  const qs=DAYS.map((_,i)=>(weekLog[i]||{}).quality||'');
+
+  dc.innerHTML=`<div class="card">
+    <div class="sec-title">📊 خلاصه ${weekLabel(currentSupportWeek)}</div>
+    <table class="rtable">
+      <thead><tr><th>روز</th><th>ساعت</th><th>کیفیت</th><th>یادداشت</th></tr></thead>
+      <tbody>${DAYS.map((d,i)=>{
+        const ql={great:'😊',avg:'😐',weak:'😔'}[qs[i]]||'—';
+        const note=(weekLog[i]||{}).note||'';
+        return `<tr><td>${d}</td><td>${dayH[i].toFixed(1)}</td><td>${ql}</td><td style="text-align:right;max-width:200px;font-size:.75rem">${note||'—'}</td></tr>`;
+      }).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+/* ── برنامه مشاور در پنل پشتیبان (فقط نمایش) ── */
+function renderSupportPlan(dc){
+  const s=currentSupportStudent;
+  dc.innerHTML=`
+    <div class="week-bar">
+      <span class="week-label">📅</span>
+      <div class="week-nav">
+        <button class="wbtn" onclick="changeSupportPlanWeek(-1)" ${currentSupportWeek===0?'disabled':''}>‹</button>
+        <span class="week-cur">${weekLabel(currentSupportWeek)}</span>
+        <button class="wbtn" onclick="changeSupportPlanWeek(1)">›</button>
+      </div>
+    </div>
+    <div class="week-date-row">
+      <span class="week-date-label">📆 تاریخ ${weekLabel(currentSupportWeek)}:</span>
+      <span class="week-date-badge">${getWeekDateLabel('student_'+s.id,currentSupportWeek)||'ثبت نشده'}</span>
+    </div>
+    <div id="sup-plan-content"></div>`;
+  renderSupportPlanContent();
+}
+
+function changeSupportPlanWeek(dir){
+  const newW=currentSupportWeek+dir;
+  if(newW<0)return;
+  currentSupportWeek=newW;
+  const wc=document.querySelector('.week-cur');if(wc)wc.textContent=weekLabel(currentSupportWeek);
+  renderSupportPlanContent();
+}
+
+function renderSupportPlanContent(){
+  const dc=document.getElementById('sup-plan-content');
+  if(!dc)return;
+  const planWeek=supportStudentPlan[currentSupportWeek]||{};
+  if(!Object.keys(planWeek).length){
+    dc.innerHTML=`<div class="empty"><div class="ei">📋</div><p>برنامه‌ای برای ${weekLabel(currentSupportWeek)} ثبت نشده</p></div>`;
+    return;
+  }
+  dc.innerHTML=`
+    <div class="day-tabs">
+      ${DAYS.map((d,i)=>`<button class="dtab" onclick="showSupportPlanDay(${i},this)">${d}</button>`).join('')}
+    </div>
+    <div id="sup-plan-day"></div>`;
+}
+
+function showSupportPlanDay(day,el){
+  document.querySelectorAll('#sup-plan-content .dtab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  const dc=document.getElementById('sup-plan-day');
+  if(!dc)return;
+  const planDay=(supportStudentPlan[currentSupportWeek]||{})[day]||{};
+  const subs=planDay.subjects||{};
+
+  dc.innerHTML=`<div class="card">
+    <div class="sec-title">📋 برنامه ${DAYS[day]} <span class="readonly-badge">فقط نمایش</span></div>
+    ${planDay.advisorNote?`<div class="advisor-note-box"><div class="an-title">💬 توصیه مشاور</div><div class="an-text">${planDay.advisorNote}</div></div>`:''}
+    <div class="sub-section">📗 دروس اختصاصی</div>
+    ${SPEC_SUBJECTS.map(sub=>{const s=subs[sub.key]||{};if(!s.topic&&!s.hours&&!s.tests)return '';
+      return `<div class="sub-row"><div class="sub-name"><span class="dot" style="background:${sub.color}"></span>${sub.name}</div>
+        <div style="display:flex;gap:14px;font-size:.85rem;flex-wrap:wrap">
+          ${s.topic?`<span>📖 ${s.topic}</span>`:''}${s.hours?`<span>⏱ ${s.hours}h</span>`:''}${s.tests?`<span>✏️ ${s.tests} تست</span>`:''}
+        </div></div>`;}).join('')}
+    <div class="sub-section" style="margin-top:14px">📘 دروس عمومی</div>
+    ${GEN_SUBJECTS.map(sub=>{const s=subs[sub.key]||{};if(!s.topic&&!s.hours&&!s.tests)return '';
+      return `<div class="sub-row"><div class="sub-name"><span class="dot" style="background:${sub.color}"></span>${sub.name}</div>
+        <div style="display:flex;gap:14px;font-size:.85rem;flex-wrap:wrap">
+          ${s.topic?`<span>📖 ${s.topic}</span>`:''}${s.hours?`<span>⏱ ${s.hours}h</span>`:''}${s.tests?`<span>✏️ ${s.tests} تست</span>`:''}
+        </div></div>`;}).join('')}
+    ${planDay.nightRoutine?`<div class="sub-section" style="margin-top:14px;border-right-color:var(--a3)">🌙 روتین شبانه</div>
+      <div style="font-size:.88rem;line-height:1.8">${planDay.nightRoutine}</div>`:''}
+  </div>`;
+}
+
+/* ══════════════════════════════
+   پیگیری وضعیت تحصیلی
+══════════════════════════════ */
+async function renderSupportFollow(dc){
+  showLo('بارگذاری...');
+  const sid=currentSupportStudent.id;
+  const spid=supportUser.id;
+  const [nr,cr]=await Promise.all([
+    api({action:'getSupportNote',supportId:spid,studentId:sid}),
+    api({action:'getContactReports',supportId:spid,studentId:sid}),
+  ]);
+  hideLo();
+
+  const note=nr.data||'';
+  const reports=cr.data||[];
+
+  dc.innerHTML=`
+    <div class="card">
+      <div class="sec-title">📝 یادداشت پشتیبان</div>
+      <textarea class="support-note-area" id="sup-note-area" placeholder="یادداشت‌های خود را اینجا بنویسید...">${note}</textarea>
+      <button class="save-btn" style="margin-top:10px" onclick="saveSupportNoteUI()">💾 ذخیره یادداشت</button>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">📞 گزارش تماس هفتگی</div>
+
+      <!-- فرم افزودن تماس -->
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:16px">
+        <div class="sec-title" style="font-size:.82rem;margin-bottom:12px">➕ ثبت تماس جدید</div>
+        <div class="frow">
+          <div class="fg-a">
+            <label>شماره هفته</label>
+            <input class="fi" type="number" id="cr-week" min="1" placeholder="مثلاً ۱" value="${reports.length+1}"/>
+          </div>
+          <div class="fg-a">
+            <label>📆 تاریخ هفته</label>
+            <input class="fi" type="text" id="cr-week-date" placeholder="مثلاً ۱ تا ۷ فروردین"/>
+          </div>
+          <div class="fg-a">
+            <label>تاریخ تماس</label>
+            <input class="fi" type="text" id="cr-date" placeholder="مثلاً ۵ فروردین"/>
+          </div>
+          <div class="fg-a">
+            <label>وضعیت تماس</label>
+            <select class="fi" id="cr-status">
+              <option value="done">✅ انجام شد</option>
+              <option value="missed">❌ انجام نشد</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg-a" style="margin-bottom:10px">
+          <label>توضیحات تماس</label>
+          <textarea class="fi" id="cr-desc" rows="2" placeholder="خلاصه مکالمه یا دلیل عدم تماس..." style="resize:vertical"></textarea>
+        </div>
+        <button class="btn-add" onclick="addContactReport()">📤 ثبت گزارش</button>
+      </div>
+
+      <!-- جدول گزارش‌ها -->
+      <div id="cr-table-wrap">${buildContactReportTable(reports)}</div>
+    </div>`;
+}
+
+function buildContactReportTable(reports){
+  if(!reports.length) return `<div style="text-align:center;padding:20px;color:var(--muted)">هنوز گزارشی ثبت نشده</div>`;
+  return `<div style="overflow-x:auto"><table class="cr-table">
+    <thead><tr><th>هفته</th><th>تاریخ هفته</th><th>تاریخ تماس</th><th>وضعیت</th><th>توضیحات</th><th>حذف</th></tr></thead>
+    <tbody>${reports.map(r=>`<tr>
+      <td>هفته ${r.weekIndex}</td>
+      <td>${r.weekDate||'—'}</td>
+      <td>${r.callDate||'—'}</td>
+      <td class="${r.status==='done'?'status-done':'status-missed'}">${r.status==='done'?'✅ انجام شد':'❌ انجام نشد'}</td>
+      <td style="text-align:right;max-width:200px;font-size:.78rem">${r.description||'—'}</td>
+      <td><button class="btn-xs btn-del" onclick="deleteContactReportUI('${r.id}')">حذف</button></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+async function saveSupportNoteUI(){
+  const note=document.getElementById('sup-note-area')?.value||'';
+  showLo('ذخیره...');
+  const r=await api({action:'saveSupportNote',supportId:supportUser.id,studentId:currentSupportStudent.id,note});
+  hideLo();
+  if(r.ok) toast('یادداشت ذخیره شد ✅');
+  else toast('خطا: '+r.error);
+}
+
+async function addContactReport(){
+  const week=document.getElementById('cr-week')?.value||'';
+  const weekDate=document.getElementById('cr-week-date')?.value.trim()||'';
+  const callDate=document.getElementById('cr-date')?.value.trim()||'';
+  const status=document.getElementById('cr-status')?.value;
+  const desc=document.getElementById('cr-desc')?.value.trim()||'';
+  if(!week){toast('شماره هفته را وارد کنید');return;}
+  showLo('ثبت...');
+  const r=await api({action:'saveContactReport',supportId:supportUser.id,studentId:currentSupportStudent.id,
+    weekIndex:week,weekDate,callDate,status,description:desc});
+  hideLo();
+  if(r.ok){
+    toast('گزارش ثبت شد ✅');
+    // رفرش جدول
+    const cr2=await api({action:'getContactReports',supportId:supportUser.id,studentId:currentSupportStudent.id});
+    const wrap=document.getElementById('cr-table-wrap');
+    if(wrap) wrap.innerHTML=buildContactReportTable(cr2.data||[]);
+    document.getElementById('cr-week').value=(cr2.data||[]).length+1;
+    document.getElementById('cr-week-date').value='';
+    document.getElementById('cr-date').value='';
+    document.getElementById('cr-desc').value='';
+  } else toast('خطا: '+r.error);
+}
+
+async function deleteContactReportUI(id){
+  if(!confirm('این گزارش حذف شود؟'))return;
+  showLo('حذف...');
+  await api({action:'deleteContactReport',id});
+  hideLo();
+  toast('حذف شد');
+  const cr2=await api({action:'getContactReports',supportId:supportUser.id,studentId:currentSupportStudent.id});
+  const wrap=document.getElementById('cr-table-wrap');
+  if(wrap) wrap.innerHTML=buildContactReportTable(cr2.data||[]);
+}
+
+/* ══════════════════════════════════════════════════
+   مدیریت پشتیبانان — پنل مشاور
+══════════════════════════════════════════════════ */
+let allSupports=[], currentSupportEdit=null;
+
+async function renderAdminSupports(){
+  const ct=document.getElementById('ct-admin');
+  ct.innerHTML=`<div class="page">
+    <div class="ph">
+      <div><h1>🛡️ پشتیبانان</h1><p>مدیریت پشتیبانان و اختصاص دانش‌آموزان</p></div>
+      <button class="btn-add" onclick="toggleSupportForm()">+ پشتیبان جدید</button>
+    </div>
+
+    <div class="card add-form" id="support-add-form">
+      <div class="sec-title">➕ پشتیبان جدید</div>
+      <div class="frow">
+        <div class="fg-a"><label>نام پشتیبان *</label><input class="fi" id="sup-name" placeholder="نام و نام خانوادگی"/></div>
+        <div class="fg-a"><label>کد ورود *</label><input class="fi" id="sup-code" placeholder="کد ۶ تا ۸ حرفی یکتا" oninput="this.value=this.value.toUpperCase()"/></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" style="width:auto;padding:9px 26px" onclick="addSupportAdmin()">ثبت</button>
+        <button class="btn-sec" onclick="toggleSupportForm()">انصراف</button>
+      </div>
+    </div>
+
+    <div id="supports-grid"><div style="text-align:center;padding:40px"><span class="spinner"></span></div></div>
+  </div>`;
+
+  showLo('بارگذاری...');
+  const [sr,stdr]=await Promise.all([api({action:'getSupports'}),api({action:'getStudents'})]);
+  allSupports=sr.data||[];
+  allStudents=stdr.data||[];
+  hideLo();
+  renderSupportsGrid();
+}
+
+function toggleSupportForm(){
+  document.getElementById('support-add-form').classList.toggle('open');
+}
+
+async function addSupportAdmin(){
+  const name=document.getElementById('sup-name')?.value.trim();
+  const code=document.getElementById('sup-code')?.value.trim().toUpperCase();
+  if(!name||!code){toast('نام و کد الزامی است');return;}
+  showLo('ثبت...');
+  const r=await api({action:'addSupport',name,code});
+  hideLo();
+  if(r.ok){toast('پشتیبان ثبت شد ✅ — کد: '+r.support.code);renderAdminSupports();}
+  else toast('خطا: '+r.error);
+}
+
+async function renderSupportsGrid(){
+  const wrap=document.getElementById('supports-grid');
+  if(!wrap)return;
+  if(!allSupports.length){
+    wrap.innerHTML=`<div class="empty"><div class="ei">🛡️</div><p>هنوز پشتیبانی ثبت نشده</p></div>`;
+    return;
+  }
+  // برای هر پشتیبان، دانش‌آموزهای متصل را بگیریم
+  const assignData={};
+  await Promise.all(allSupports.map(async sp=>{
+    const r=await api({action:'getSupportStudents',supportId:sp.id});
+    assignData[sp.id]=r.data||[];
+  }));
+
+  wrap.innerHTML=`<div class="sg">${allSupports.map(sp=>`
+    <div class="support-card">
+      <div class="support-name">🛡️ ${sp.name}</div>
+      <div class="support-code">🔑 ${sp.code}</div>
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:10px">
+        ${assignData[sp.id].length} دانش‌آموز متصل
+      </div>
+      <div class="sc-actions">
+        <button class="btn-xs btn-view" onclick="openSupportDetail('${sp.id}')">مدیریت</button>
+        <button class="btn-xs btn-copy" onclick="copyCode('${sp.code}')">کپی کد</button>
+        <button class="btn-xs btn-del" onclick="deleteSupportAdmin('${sp.id}')">حذف</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+async function deleteSupportAdmin(id){
+  if(!confirm('پشتیبان حذف شود؟'))return;
+  showLo('حذف...');
+  await api({action:'deleteSupport',id});
+  hideLo();
+  toast('حذف شد');
+  renderAdminSupports();
+}
+
+/* ── جزئیات پشتیبان (اختصاص دانش‌آموز + گزارش‌ها) ── */
+async function openSupportDetail(spId){
+  const sp=allSupports.find(s=>s.id===spId);
+  const ct=document.getElementById('ct-admin');
+
+  ct.innerHTML=`<div class="page">
+    <button class="back-btn" onclick="showAdminPage('supports')">← بازگشت</button>
+    <div class="sinfo">
+      <div class="av" style="background:linear-gradient(135deg,var(--warn),#f59e0b)">🛡️</div>
+      <div>
+        <div class="sinfo-n">${sp.name}</div>
+        <div class="code-badge">🔑 ${sp.code}</div>
+      </div>
+      <button class="btn-xs" style="margin-right:auto;background:transparent;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:8px;font-size:.78rem;font-family:inherit;cursor:pointer" onclick="editSupportCode('${sp.id}','${sp.name}','${sp.code}')">✏️ ویرایش</button>
+    </div>
+
+    <div class="top-tabs">
+      <button class="top-tab on" id="sup-tab-assign" onclick="switchAdminSupportTab('assign',this)">👥 اختصاص دانش‌آموز</button>
+      <button class="top-tab" id="sup-tab-reports" onclick="switchAdminSupportTab('reports',this)">📞 گزارش تماس‌ها</button>
+    </div>
+
+    <div id="admin-sup-detail-content"></div>
+  </div>`;
+
+  showLo('بارگذاری...');
+  const [asr,allSr]=await Promise.all([
+    api({action:'getSupportStudents',supportId:spId}),
+    api({action:'getStudents'}),
+  ]);
+  hideLo();
+
+  window._currentSpDetail={id:spId,name:sp.name,assignedStudents:asr.data||[]};
+  allStudents=allSr.data||[];
+  renderAdminSupportAssign();
+}
+
+function switchAdminSupportTab(tab,el){
+  document.querySelectorAll('#admin-sup-detail-content').forEach(()=>{});
+  document.querySelectorAll('.top-tab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  if(tab==='assign') renderAdminSupportAssign();
+  else renderAdminSupportReports();
+}
+
+function renderAdminSupportAssign(){
+  const dc=document.getElementById('admin-sup-detail-content');
+  if(!dc)return;
+  const sp=window._currentSpDetail;
+  const assignedIds=sp.assignedStudents.map(s=>s.id);
+  const unassigned=allStudents.filter(s=>!assignedIds.includes(s.id));
+
+  dc.innerHTML=`
+    <div class="card">
+      <div class="sec-title">✅ دانش‌آموزهای متصل (${sp.assignedStudents.length})</div>
+      ${!sp.assignedStudents.length?'<div style="text-align:center;padding:14px;color:var(--muted)">هیچ دانش‌آموزی اختصاص داده نشده</div>':''}
+      <div class="assign-row" id="assigned-tags">
+        ${sp.assignedStudents.map(s=>`
+          <span class="assign-tag">👤 ${s.name}
+            <button onclick="unassignStudent('${sp.id}','${s.id}')" title="حذف از پشتیبان">×</button>
+          </span>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">➕ اختصاص دانش‌آموز جدید</div>
+      ${!unassigned.length?'<div style="text-align:center;padding:14px;color:var(--muted)">همه دانش‌آموزان اختصاص داده شده‌اند</div>':''}
+      <div class="sg">
+        ${unassigned.map(s=>`
+          <div class="sc">
+            <div class="sc-name">👤 ${s.name}</div>
+            <div class="sc-grade">${s.grade}</div>
+            <button class="btn-xs btn-view" onclick="assignStudentAdmin('${sp.id}','${s.id}')">اختصاص ↗</button>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+async function assignStudentAdmin(spId,stId){
+  showLo('ثبت...');
+  const r=await api({action:'assignStudentToSupport',supportId:spId,studentId:stId});
+  hideLo();
+  if(r.ok){
+    toast('اختصاص داده شد ✅');
+    // رفرش
+    const asr=await api({action:'getSupportStudents',supportId:spId});
+    window._currentSpDetail.assignedStudents=asr.data||[];
+    renderAdminSupportAssign();
+  } else toast('خطا: '+r.error);
+}
+
+async function unassignStudent(spId,stId){
+  if(!confirm('این دانش‌آموز از پشتیبان حذف شود؟'))return;
+  showLo('حذف...');
+  await api({action:'removeStudentFromSupport',supportId:spId,studentId:stId});
+  hideLo();
+  toast('حذف شد');
+  const asr=await api({action:'getSupportStudents',supportId:spId});
+  window._currentSpDetail.assignedStudents=asr.data||[];
+  renderAdminSupportAssign();
+}
+
+async function renderAdminSupportReports(){
+  const dc=document.getElementById('admin-sup-detail-content');
+  if(!dc)return;
+  const sp=window._currentSpDetail;
+
+  dc.innerHTML=`<div id="admin-cr-content"><div style="text-align:center;padding:30px"><span class="spinner"></span></div></div>`;
+  showLo('بارگذاری گزارش‌ها...');
+
+  // برای هر دانش‌آموز متصل، گزارش تماس‌ها را بگیریم
+  const allReports=[];
+  await Promise.all(sp.assignedStudents.map(async s=>{
+    const r=await api({action:'getContactReports',supportId:sp.id,studentId:s.id});
+    (r.data||[]).forEach(rep=>allReports.push({...rep,studentName:s.name}));
+  }));
+
+  // همچنین یادداشت‌ها
+  const allNotes=[];
+  await Promise.all(sp.assignedStudents.map(async s=>{
+    const r=await api({action:'getSupportNote',supportId:sp.id,studentId:s.id});
+    if(r.data) allNotes.push({studentId:s.id,studentName:s.name,note:r.data,updatedAt:r.updatedAt});
+  }));
+
+  hideLo();
+
+  const dc2=document.getElementById('admin-cr-content');
+  if(!dc2)return;
+
+  dc2.innerHTML=`
+    <div class="card">
+      <div class="sec-title">📝 یادداشت‌های پشتیبان</div>
+      ${!allNotes.length?'<div style="text-align:center;padding:14px;color:var(--muted)">یادداشتی ثبت نشده</div>':''}
+      ${allNotes.filter(n=>n.note).map(n=>`
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:10px">
+          <div style="font-weight:700;font-size:.85rem;margin-bottom:6px">👤 ${n.studentName}</div>
+          <div style="font-size:.85rem;line-height:1.7;white-space:pre-wrap">${n.note}</div>
+          <div style="font-size:.7rem;color:var(--muted);margin-top:6px">${n.updatedAt?new Date(n.updatedAt).toLocaleDateString('fa-IR'):''}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div class="sec-title">📞 تمام گزارش‌های تماس</div>
+      ${!allReports.length?'<div style="text-align:center;padding:14px;color:var(--muted)">گزارشی ثبت نشده</div>':''}
+      ${allReports.length?`<div style="overflow-x:auto"><table class="cr-table">
+        <thead><tr><th>دانش‌آموز</th><th>هفته</th><th>تاریخ هفته</th><th>تاریخ تماس</th><th>وضعیت</th><th>توضیحات</th></tr></thead>
+        <tbody>${allReports.map(r=>`<tr>
+          <td>${r.studentName}</td>
+          <td>هفته ${r.weekIndex}</td>
+          <td>${r.weekDate||'—'}</td>
+          <td>${r.callDate||'—'}</td>
+          <td class="${r.status==='done'?'status-done':'status-missed'}">${r.status==='done'?'✅ انجام شد':'❌ انجام نشد'}</td>
+          <td style="text-align:right;max-width:180px;font-size:.75rem">${r.description||'—'}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`:''}
+    </div>`;
+}
+
+function editSupportCode(id,name,code){
+  const newName=prompt('نام پشتیبان:',name);
+  if(newName===null)return;
+  const newCode=prompt('کد جدید:',code);
+  if(newCode===null)return;
+  if(!newName.trim()||!newCode.trim()){toast('نام و کد نمی‌توانند خالی باشند');return;}
+  showLo('ذخیره...');
+  api({action:'updateSupport',id,name:newName.trim(),code:newCode.trim().toUpperCase()}).then(r=>{
+    hideLo();
+    if(r.ok){toast('ذخیره شد ✅');renderAdminSupports();}
+    else toast('خطا: '+r.error);
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   کپی کد پشتیبان
+══════════════════════════════════════════════════ */
+function copyCode(code){
+  navigator.clipboard.writeText(code).then(()=>toast('کد کپی شد: '+code)).catch(()=>toast('کد: '+code));
+}
+
+</script>
+</body>
+</html>
